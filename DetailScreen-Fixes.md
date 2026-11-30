@@ -596,75 +596,12 @@ In the Part 5 formula at the start of **`frmDetail` › OnSuccess**, add these l
 ```
 The History then shows who ticked **CMDB updated** and when, e.g. *✎ CMDB updated: No → Yes*.
 
-### 6g. The CMDB tasker email (stage-change flow)
-Open **Change Request – Stage notifications** (guide 8b) in **Edit**.
+### 6g. The CMDB tasker email (its own flow)
+The tasker is built as a separate flow, **Change Request – CMDB tasker**: follow **[CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md)**.
 
-1. **Recipients.** Next to the other **Initialize variable** actions, add two (String) holding the **same addresses** as the new-request flow (guide 8a). A flow can only read its own variables, so the addresses are copied here:
-
-   | Name | Value |
-   |---|---|
-   | `HWManagerEmails` | `hw.manager1@us.af.mil;hw.manager2@us.af.mil` (same as the new-request flow) |
-   | `SWManagerEmails` | `sw.manager1@us.af.mil;sw.manager2@us.af.mil` (same as the new-request flow) |
-
-2. **After the Switch** (not inside it), add a **Condition** and rename it `Needs CMDB tasker`. In its first row, put this on the left as an **expression**, choose **is equal to**, and type `true` on the right:
-   ```
-   equals(triggerOutputs()?['body/ToStage'], 'Implementation complete')
-   ```
-   It's true when the implementer clicks **Completed**, for every change type.
-
-3. **In the "True" branch**, add these actions. Rename each as shown.
-
-   | # | Action | Rename to | Settings |
-   |---|---|---|---|
-   | 1 | **Compose** | `TaskerEmails` | expression below |
-   | 2 | **Select** *(Map in text mode)* | `Tasker assignees` | **From:** expression below · **Map:** `item()?['DisplayName']` |
-   | 3 | **Compose** | `CIDetails` | expression below |
-   | 4 | **Compose** | `TaskerBody` | the HTML below |
-   | 5 | **Send an email (V2)** *(or from a shared mailbox, guide 8d)* | `Send CMDB tasker` | To: `outputs('TaskerEmails')` · CC: `variables('CMTeamEmails')` · Subject: `concat('CMDB update required: ', outputs('CRNumber'), ' – ', body('Get_item')?['Title'])` · Body: **Code view**, then the **Outputs** of `TaskerBody` · Importance: `if(equals(body('Get_item')?['ChangeType']?['Value'], 'Emergency'), 'High', 'Normal')` |
-
-   **`TaskerEmails`:**
-   ```
-   if(equals(body('Get_item')?['Category']?['Value'], 'Hardware'), variables('HWManagerEmails'), if(equals(body('Get_item')?['Category']?['Value'], 'Software'), variables('SWManagerEmails'), concat(variables('HWManagerEmails'), ';', variables('SWManagerEmails'))))
-   ```
-
-   **`Tasker assignees` › From** (works with one assignee or several):
-   ```
-   if(empty(body('Get_item')?['Assignee']), json('[]'), if(startsWith(string(body('Get_item')?['Assignee']), '['), body('Get_item')?['Assignee'], createArray(body('Get_item')?['Assignee'])))
-   ```
-
-   **`CIDetails`.** Builds the Software or Hardware rows, with serial numbers one per line:
-   ```
-   if(equals(body('Get_item')?['Category']?['Value'], 'Software'), concat('<tr><td><b>Software</b></td><td>', coalesce(body('Get_item')?['SoftwareName'], '—'), '</td></tr><tr><td><b>Current version</b></td><td>', coalesce(body('Get_item')?['CurrentVersion'], '—'), '</td></tr><tr><td><b>New version</b></td><td>', coalesce(body('Get_item')?['NewVersion'], '—'), '</td></tr>'), if(equals(body('Get_item')?['Category']?['Value'], 'Hardware'), concat('<tr><td><b>Make / model</b></td><td>', coalesce(body('Get_item')?['HardwareMake'], '—'), ' ', coalesce(body('Get_item')?['HardwareModel'], ''), '</td></tr><tr><td valign="top"><b>Serial number(s)</b></td><td>', replace(coalesce(body('Get_item')?['SerialNumbers'], '—'), decodeUriComponent('%0A'), '<br>'), '</td></tr><tr><td valign="top"><b>New serial number(s)</b></td><td>', replace(coalesce(body('Get_item')?['NewSerialNumbers'], '—'), decodeUriComponent('%0A'), '<br>'), '</td></tr>'), ''))
-   ```
-
-   **`TaskerBody`.** Paste as plain text, and replace `YOUR-WEB-LINK` as in guide 8c. The A6 program uses the column's internal name (Troubleshooting-Notes, Issue 5).
-   ```html
-   <p><b>CMDB update required</b></p>
-   <p>Change <b>@{outputs('CRNumber')} – @{body('Get_item')?['Title']}</b> has been implemented. Please update the CMDB to reflect it <b>within 5 working days</b>.</p>
-   <table cellpadding="6" style="border-collapse:collapse;font-family:Segoe UI,Arial,sans-serif;font-size:14px">
-   <tr><td><b>CR number</b></td><td>@{outputs('CRNumber')}</td></tr>
-   <tr><td><b>A6 program</b></td><td>@{body('Get_item')?['A6Program_x002c__x0020_DSN_x002c']}</td></tr>
-   <tr><td><b>Category / type</b></td><td>@{body('Get_item')?['Category']?['Value']} / @{body('Get_item')?['ChangeType']?['Value']}</td></tr>
-   @{outputs('CIDetails')}
-   <tr><td><b>Affected systems</b></td><td>@{body('Get_item')?['AffectedSystems']}</td></tr>
-   <tr><td><b>Location</b></td><td>@{body('Get_item')?['Location']}</td></tr>
-   <tr><td><b>Implemented by</b></td><td>@{join(body('Tasker_assignees'), ', ')}</td></tr>
-   <tr><td><b>Implemented</b></td><td>@{if(empty(body('Get_item')?['ActualStart']), '—', convertFromUtc(body('Get_item')?['ActualStart'], 'W. Europe Standard Time', 'dd MMM yyyy HH:mm'))} → @{if(empty(body('Get_item')?['ActualEnd']), '—', convertFromUtc(body('Get_item')?['ActualEnd'], 'W. Europe Standard Time', 'dd MMM yyyy HH:mm'))}</td></tr>
-   <tr><td valign="top"><b>What was done</b></td><td style="white-space:pre-wrap">@{body('Get_item')?['ImplementationNotes']}</td></tr>
-   </table>
-   <p><b>Please:</b></p>
-   <ol>
-   <li>Update the configuration items above in the CMDB: add, change or retire records, versions, serial numbers or locations as applicable.</li>
-   <li>Open the request and set <b>CMDB updated</b> to <b>Yes</b>, then click <b>Save changes</b>. Add a comment with the CI IDs you changed. The change can't be closed until this is done.</li>
-   </ol>
-   <p>If the change was rolled back, or doesn't match what's in the CMDB, contact the CM team before updating.</p>
-   <p><a href="YOUR-WEB-LINK&crid=@{triggerOutputs()?['body/RequestID']}">Open @{outputs('CRNumber')} in the Change Request Portal</a></p>
-   ```
-   Change **5 working days** to the deadline your organization sets.
-
-4. **Save** the flow.
-
-> **Sent again after a send-back:** Send back clears *Completed*, so if a request is sent back to Implementation and the implementer clicks Completed again, the managers get a second tasker. That's useful when what was implemented changed. If it's not wanted, use `and(equals(triggerOutputs()?['body/ToStage'], 'Implementation complete'), equals(body('Get_item')?['CMDBUpdated'], false))` as the condition instead.
+- **When:** it runs when the implementer clicks **✔ Completed**. That adds an *Implementation complete* row to Change Request History, which starts the flow.
+- **Who:** HW managers for Hardware, SW managers for Software, and both for Network, CC the CM team.
+- **Don't also build it in Stage notifications.** If you already added the **Needs CMDB tasker** condition there, delete it once the new flow works (guide Step 4), or the managers get every tasker twice.
 
 ### 6h. Archive PDF (recommended)
 In the **Change Request – Archive on close** flow and the manual copy, add the new fields so the record keeps them:
@@ -712,6 +649,6 @@ In the **Change Request – Archive on close** flow and the manual copy, add the
 **If something goes wrong:**
 - **Both categories' fields show, or neither:** check each card's **Visible** uses `drpCategory` (New Request) or `drpCategoryDetail` (detail screen), and the exact text `"Software"` or `"Hardware"`.
 - **Fields leave gaps when hidden:** check the order in **Edit fields** matches 6c, so each category fills whole rows, and that the hidden system cards are still at the bottom.
-- **No tasker email:** check the **Condition** is after the Switch, not inside a case, and that its right-hand side is `true`. The tasker comes from **Completed**, not from Move.
+- **No tasker email:** see the troubleshooting table in [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md). The tasker comes from **Completed**, not from Move.
 - **The tasker's details are blank:** check the new columns' internal names in **Get item › Show raw outputs** (see the note in 6a).
 - **CMDB updated can't be ticked:** the person isn't in `CMTeam`, `HWManagers` or `SWManagers`, or the request isn't in Implementation.

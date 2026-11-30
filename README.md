@@ -25,6 +25,7 @@ Standard changes go straight from Requested to Implementation, then Close. Emerg
 | [DetailScreen-Fixes.md](DetailScreen-Fixes.md) | App updates not yet in the build guide: change-type help, "Other" A6 program, several assignees, the Emergency CAB route, a History line for every field change, and software/hardware details with the CMDB tasker |
 | [Change-Archive-Guide.md](Change-Archive-Guide.md) | Archive flow: when a change closes, a PDF of the whole record plus its attachments is filed in a SharePoint library by program, year, month and CR |
 | [Archive-Flow-Fixes.md](Archive-Flow-Fixes.md) | Checklist of fixes for the original archive flow, found while testing the manual copy |
+| [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md) | Separate flow that emails the HW or SW managers to update the CMDB when a change is completed (update Part 6g) |
 | [Forward-Schedule-of-Change.md](Forward-Schedule-of-Change.md) | Step-by-step build of the Schedule screen: a month calendar of planned changes with clash warnings and a day panel |
 | [User-Guide-Change-Manager.md](User-Guide-Change-Manager.md) | User guide for the CM team: every screen and button, and a change from submission to closure and archive. Also as [PDF](User-Guide-Change-Manager.pdf) |
 | [SharePoint-Intro.md](SharePoint-Intro.md) | Intro text for the Change Management SharePoint page: how to submit a request, the routes for each change type, and the schedule |
