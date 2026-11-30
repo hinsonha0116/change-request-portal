@@ -155,6 +155,70 @@ Leave the **Implementation complete** case in its Switch as it is. That's the se
 
 ---
 
+## Step 5 — One-click "I've updated the CMDB" link (optional)
+
+This adds a second link to the tasker email. When a manager clicks it, the request opens in the app and **CMDB updated** is set to Yes straight away, with a History line saying who confirmed it.
+
+The app's rules still apply. It only ticks the box when **all** of these are true:
+- the request is in **Implementation**,
+- the person is on the **CM team** or is an **HW or SW manager** (`IsCM` or `IsHWSWManager`, update Part 6b),
+- **CMDB updated** isn't already Yes.
+
+Otherwise it says why, and changes nothing. It acts only once per visit, so going back and forth in the app doesn't repeat it.
+
+### 5a. The app: DetailScreen › OnVisible
+Open **DetailScreen › OnVisible**. Keep the first line, `Set(varCR, LookUp(…))`, and add this **right after it**, before `Set(varNoteTab, …)`:
+```powerfx
+If(Param("cmdb") = "done" && !varCMDBLinkDone && varCR.ID = Value(Param("crid")),
+    Set(varCMDBLinkDone, true);
+    If(
+        varCR.Stage.Value <> "Implementation",
+            Notify("CMDB updated can only be confirmed while the change is in Implementation.", NotificationType.Warning),
+        !(IsCM || IsHWSWManager),
+            Notify("Only the CM team or the HW and SW managers can confirm the CMDB update.", NotificationType.Warning),
+        varCR.CMDBUpdated,
+            Notify("CMDB updated was already set to Yes.", NotificationType.Information),
+        Set(varCR, Patch('Change Requests', varCR, {CMDBUpdated: true}));
+        Patch('Change Request History', Defaults('Change Request History'), {
+            Title:     Coalesce(varCR.CRNumber, "CR-" & Text(varCR.ID, "00000")),
+            RequestID: varCR.ID,
+            FromStage: varCR.Stage.Value,
+            ToStage:   varCR.Stage.Value,
+            Comment:   "✎ CMDB updated: No → Yes (confirmed from the CMDB tasker email)"
+        });
+        Notify("CMDB updated has been set to Yes. Thank you.", NotificationType.Success)
+    )
+);
+```
+
+How it works:
+- **`Param("cmdb") = "done"`** is the extra part of the link. Without it, the screen opens as normal.
+- **`varCR.ID = Value(Param("crid"))`** makes sure it only ticks the request the link was for, even if the person opens other requests afterwards.
+- **`varCMDBLinkDone`** stops it running again when they come back to the screen.
+- **The History line** starts with `✎`, so it shows as *✎ Changes (Implementation)*, like other field changes (update Part 5). Its *From* and *To* stages are the same, so the stage-email flow skips it.
+- **Permissions:** the change is saved with the manager's own SharePoint permissions, so the HW and SW managers need **Edit** or **Contribute** on the Change Requests and Change Request History lists, as every app user does.
+
+**Save** and **Publish** the app.
+
+### 5b. The email: add the link
+In the flow's **`TaskerBody`** Compose (Step 3, step 4):
+
+1. Replace the second item of the **Please** list with:
+   ```html
+   <li>Click <b>✔ I've updated the CMDB</b> below to mark it done in the portal. Or open the request, set <b>CMDB updated</b> to <b>Yes</b> and click <b>Save changes</b>. Either way, add a comment with the CI IDs you changed. The change can't move on until this is done.</li>
+   ```
+2. Add this line just **above** the last line (the *Open … in the Change Request Portal* link), using the same web link:
+   ```html
+   <p><a href="YOUR-WEB-LINK&crid=@{outputs('RequestID')}&cmdb=done"><b>✔ I've updated the CMDB – mark it done</b></a></p>
+   ```
+   If your web link has no `?`, use `?crid=` instead of `&crid=`, and keep `&cmdb=done` after it.
+
+**Save** the flow.
+
+> **Click only when it's done.** The link confirms the CMDB update in one click, so the wording asks the manager to click it only after updating the CMDB. The History records who confirmed it, and when.
+
+---
+
 ## Test
 
 Use **TEST –** requests, and delete them and their History rows afterwards.
@@ -169,6 +233,11 @@ Use **TEST –** requests, and delete them and their History rows afterwards.
 | 6 | Move a request, add a comment, and submit a new one | No tasker email; the flow's run history shows no new runs (or skipped ones) |
 | 7 | Check **Stage notifications** after Step 4 | The managers get **one** tasker per Completed click, not two |
 | 8 | Send a completed request back to Implementation and click Completed again | A second tasker, or none if you added the optional condition and CMDB updated was already Yes |
+| 9 | *(Step 5)* As an HW manager, click **✔ I've updated the CMDB** in a tasker | The request opens; *"CMDB updated has been set to Yes"*; the field shows Yes; History shows *✎ CMDB updated: No → Yes (confirmed from the CMDB tasker email)* with their name |
+| 10 | *(Step 5)* Click the same link again | *"CMDB updated was already set to Yes"*; nothing changes |
+| 11 | *(Step 5)* Click the link as someone not on the CM team or the manager lists | A warning; CMDB updated stays No |
+| 12 | *(Step 5)* Click the link on a request that has already moved to PIR | A warning that it can only be confirmed in Implementation |
+| 13 | *(Step 5)* After clicking the link, CM clicks **Move** | It moves on, because CMDB updated is Yes |
 
 ---
 
@@ -186,3 +255,6 @@ Use **TEST –** requests, and delete them and their History rows afterwards.
 | Managers get two taskers | The 6g condition is still in Stage notifications | Delete it there (Step 4) |
 | *SendAs denied* | Sending from a shared mailbox without permission | The flow owner needs **Send As** on that mailbox |
 | The email shows `@{...}` text | The expression was pasted as plain text | Rebuild those parts with **Expression** |
+| *(Step 5)* The link opens the request but nothing is ticked, with no message | The OnVisible addition isn't there, or the link has no `&cmdb=done` | Check 5a is right after the `Set(varCR, …)` line, and that the link ends `&cmdb=done` |
+| *(Step 5)* *"Only the CM team or the HW and SW managers…"* for a manager | Their email isn't in `HWManagers` or `SWManagers` exactly | Add their sign-in email in lower case to App.Formulas and republish |
+| *(Step 5)* An error that the item couldn't be saved | The manager doesn't have Edit or Contribute on the lists | Give them access to the SharePoint site or lists |
