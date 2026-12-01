@@ -10,6 +10,7 @@
 - [ ] **Part 4:** Emergency CAB route (Requested → ECAB → Implementation → PIR → Close). *Finish any Emergency requests at CAB or Change Authority first.*
 - [ ] **Part 5:** a History line listing every field change on save
 - [ ] **Part 6:** software and hardware details on each request, the CMDB tasker email to the HW or SW managers, and the required *CMDB updated* check. The tasker is its own flow: [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md)
+- [ ] **Part 7:** CAB approver and Authority approver people pickers, editable only at their stage
 - [ ] Once done, fold these into the build guide and clear the updates doc.
 
 ## Change archive ([Change-Archive-Guide.md](Change-Archive-Guide.md))

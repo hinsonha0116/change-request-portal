@@ -457,3 +457,4 @@ These changes are in [DetailScreen-Fixes.md](DetailScreen-Fixes.md) and will be 
 | **History of every change** | When anyone saves a change to a field (e.g. you correct the priority in Requested), the History shows *✎ Changes: Priority: 3 - Moderate → 2 - High* |
 | **Software and hardware details** | Software requests record the software name and versions; hardware requests record make, model and serial numbers |
 | **CMDB tasker** | When the implementer clicks **Completed**, the HW or SW managers are emailed to update the CMDB. **CMDB updated** must then be ticked (by CM or an HW or SW manager) during Implementation before any change can move on |
+| **CAB and Authority approvers** | You record **who approved** at the CAB (or ECAB) and at Change Authority in a people picker, while the request is at that stage. It must be filled in before the change can move on, and stays on the request read-only afterwards |

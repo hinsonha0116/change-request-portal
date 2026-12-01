@@ -142,10 +142,12 @@ Add-FieldIfMissing $cr 'ECABNotes'          Note
 # Change Advisory Board stage
 Add-FieldIfMissing $cr 'CABDecision'        Choice   -Choices 'Pending','Approved','Rejected' -Default 'Pending'
 Add-FieldIfMissing $cr 'CABNotes'           Note
+Add-FieldIfMissing $cr 'CABApprover'        User       # who approved at the CAB (or ECAB)
 
 # Change Authority stage
 Add-FieldIfMissing $cr 'AuthorityDecision'  Choice   -Choices 'Pending','Approved','Rejected' -Default 'Pending'
 Add-FieldIfMissing $cr 'AuthorityNotes'     Note
+Add-FieldIfMissing $cr 'AuthorityApprover'  User       # who approved at Change Authority
 
 # Implementation stage
 Add-FieldIfMissing $cr 'ImplementationNotes' Note

@@ -1,4 +1,4 @@
-# App updates: change-type help, "Other" A6 program, several assignees, Emergency CAB, a log of field changes, and the CMDB tasker
+# App updates: change-type help, "Other" A6 program, several assignees, Emergency CAB, a log of field changes, the CMDB tasker, and CAB and Authority approvers
 
 These changes build on the app as described in the [build guide](Change-Request-PowerApp-Guide.md). Section numbers like *4.5* or *5.7* refer to that guide.
 
@@ -9,10 +9,11 @@ These changes build on the app as described in the [build guide](Change-Request-
 4. **Emergency CAB (ECAB):** Emergency changes follow their own route, **Requested → ECAB → Implementation → PIR → Close**. The ECAB replaces the CAB and Change Authority for emergencies. The CAB members record the ECAB decision.
 5. **A History line for every change:** when someone saves a request and any field has changed, the History shows what changed, e.g. *Priority: 3 - Moderate → 2 - High*. This covers the CM changing the priority or change type in *Requested*.
 6. **Software and hardware details, and the CMDB tasker:** software name and versions, or hardware make, model and serials, on each request; an email tasking the HW or SW managers to update the CMDB when the implementer clicks Completed; and a required *CMDB updated* check before a change can leave Implementation.
+7. **CAB and Authority approvers:** people pickers that record who approved the change at the CAB (or ECAB) and at Change Authority. Each is editable only at its own stage and read-only afterwards.
 
 > **How to set a property:** select the control in the **Tree view**, choose the property in the dropdown at the left of the formula bar, and paste the value into the formula bar. Unlock form cards first if needed: **Properties › Advanced › 🔒 Unlock to change properties**.
 
-**Time:** about 5½ hours. Do the parts in order: Part 5 uses the fields from Parts 3 and 4, and Part 6 adds to Part 5.
+**Time:** about 6¼ hours. Do the parts in order: Part 5 uses the fields from Parts 3 and 4, and Parts 6 and 7 add to Part 5.
 
 ---
 
@@ -652,3 +653,149 @@ In the **Change Request – Archive on close** flow and the manual copy, add the
 - **No tasker email:** see the troubleshooting table in [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md). The tasker comes from **Completed**, not from Move.
 - **The tasker's details are blank:** check the new columns' internal names in **Get item › Show raw outputs** (see the note in 6a).
 - **CMDB updated can't be ticked:** the person isn't in `CMTeam`, `HWManagers` or `SWManagers`, or the request isn't in Implementation.
+
+---
+
+## Part 7 — CAB approver and Change Authority approver
+
+Two people pickers on the detail screen record **who** approved the change:
+- **CAB approver:** editable while the request is at the **Change Advisory Board**, or at the **Emergency CAB** for an Emergency change (the CAB members decide there too). For Emergency changes the label reads *ECAB approver*.
+- **Authority approver:** editable while the request is at **Change Authority**.
+
+The CM team fills them in (`IsCM`), recording who approved at the meeting. After that stage it stays on the request as read-only. Standard changes never show either field, and Emergency changes never show the Authority approver.
+
+**Time:** about 45 minutes.
+
+### 7a. SharePoint (Change Requests list)
+Add two columns: **⚙ › List settings › Create column**.
+
+| Name | Type | Settings |
+|---|---|---|
+| `CABApprover` | Person or Group | People only · **Allow multiple selections: No** |
+| `AuthorityApprover` | Person or Group | People only · **Allow multiple selections: No** |
+
+Type the names with no spaces when you create them, so the internal names match. Rename the display names to *CAB approver* and *Authority approver* afterwards if you like.
+
+In Power Apps Studio, go to **Data**, click **⋯** next to **Change Requests**, then **Refresh**.
+
+### 7b. Add the cards (`frmDetail`)
+1. **Edit fields › + Add field**, tick **CABApprover** and **AuthorityApprover**, and click **Add**.
+2. **Placement:** drag them to just **after AuthorityDecision** and before **Assignee**, in the order CABApprover, AuthorityApprover. The decisions stay side by side, and the approvers start the next row.
+3. **Unlock** both cards and set **WidthFit** = `false`, then apply the sizes from guide 4.3.
+
+### 7c. CABApprover card
+- **Visible:** from the CAB (or ECAB) onward, for change types that go through either one:
+  ```powerfx
+  With({type: Coalesce(varCR.ChangeType.Value, "Normal"),
+        cab:  LookUp(Stages, Name = "Change Advisory Board"),
+        ecab: LookUp(Stages, Name = "Emergency CAB"),
+        cur:  LookUp(Stages, Name = varCR.Stage.Value)},
+      (type in cab.Types && cur.Order >= cab.Order) ||
+      (type in ecab.Types && cur.Order >= ecab.Order))
+  ```
+- **DisplayMode:**
+  ```powerfx
+  If(varCR.Stage.Value in ["Emergency CAB", "Change Advisory Board"] && IsCM, DisplayMode.Edit, DisplayMode.View)
+  ```
+- **Title label** (`DataCardKeyN`) **Text:**
+  ```powerfx
+  If(varCR.ChangeType.Value = "Emergency", "ECAB approver", "CAB approver")
+  ```
+- **Update:** `DataCardValueN.Selected` (the combo box's name). Leave **Default** as `ThisItem.CABApprover`.
+
+### 7d. AuthorityApprover card
+- **Visible:** the stage pattern from guide 5.3 with `"Change Authority"`, the same as the AuthorityDecision card:
+  ```powerfx
+  With({s: LookUp(Stages, Name = "Change Authority")},
+      LookUp(Stages, Name = varCR.Stage.Value).Order >= s.Order &&
+      Coalesce(varCR.ChangeType.Value, "Normal") in s.Types)
+  ```
+- **DisplayMode:**
+  ```powerfx
+  If(varCR.Stage.Value = "Change Authority" && IsCM, DisplayMode.Edit, DisplayMode.View)
+  ```
+- **Title label Text:** `"Authority approver"`
+- **Update:** `DataCardValueN.Selected`. Leave **Default** as `ThisItem.AuthorityApprover`.
+
+
+### 7e. The people picker and its read-only label (both cards)
+1. Set the **combo box** (`DataCardValueN`) in each card:
+
+   | Property | Value |
+   |---|---|
+   | SelectMultiple | `false` |
+   | DefaultSelectedItems | `Parent.Default` |
+   | DisplayFields / SearchFields | `["DisplayName"]` / `["DisplayName", "Email"]` |
+   | Visible | `Parent.DisplayMode = DisplayMode.Edit` |
+   | Size / Height | `FormLabelSize` / `FormValueHeight` |
+
+2. Select the **card**, insert a **Text label** inside it, and rename it `lblCABApproverView` (or `lblAuthorityApproverView`). Give it the read-only label settings from guide 5.4: **Visible** `Parent.DisplayMode = DisplayMode.View`, **X** / **PaddingLeft** from `DataCardKeyN`, **Y** = the combo box's Y, **Height** `FormValueHeight`, **Size** `FormLabelSize`.
+3. Set its **Text**. This shows the short *First Last* name, as on the Assignees card. In the Authority card, use `ThisItem.AuthorityApprover`:
+   ```powerfx
+   With({n: ThisItem.CABApprover.DisplayName},
+       If(IsBlank(n), "—",
+          Find(",", n) > 0,
+              Proper(First(Split(Trim(Mid(n, Find(",", n) + 1)), " ")).Value & " " & Trim(Left(n, Find(",", n) - 1))),
+          n))
+   ```
+
+### 7f. Require the approver before moving on (`frmDetail` › OnSuccess)
+In the `"advance"` section, add these rules just **after** the `cur.Name = "Change Authority" && varCR.AuthorityDecision.Value <> "Approved"` rule:
+```powerfx
+                cur.Name in ["Emergency CAB", "Change Advisory Board"] && IsBlank(varCR.CABApprover.Email),
+                    Notify("Pick the " & If(cur.Name = "Emergency CAB", "ECAB", "CAB") & " approver before this change can move on.", NotificationType.Error),
+                cur.Name = "Change Authority" && IsBlank(varCR.AuthorityApprover.Email),
+                    Notify("Pick the Authority approver before this change can move on.", NotificationType.Error),
+```
+Because **Move** saves first, the CM can pick the approver and click **Move** in one go, once the decision is Approved. **Reject** doesn't need an approver.
+
+Skip 7f if the approver should be optional.
+
+### 7g. Change log (Part 5)
+In the Part 5 formula at the start of **`frmDetail` › OnSuccess**, add these lines to the `Table(…)`, just after the **Authority decision** line:
+```powerfx
+                    {f: "CAB approver",           a: o.CABApprover.DisplayName,            b: n.CABApprover.DisplayName,            big: false},
+                    {f: "Authority approver",     a: o.AuthorityApprover.DisplayName,      b: n.AuthorityApprover.DisplayName,      big: false},
+```
+
+### 7h. Archive PDF (recommended)
+In the **Change Request – Archive on close** flow and the manual copy:
+
+1. **`Fields`:** add these lines before the `"Generated"` line:
+   ```json
+     "CABApprover": "@{if(empty(body('Get_item')?['CABApprover']?['DisplayName']), '—', body('Get_item')?['CABApprover']?['DisplayName'])}",
+     "AuthorityApprover": "@{if(empty(body('Get_item')?['AuthorityApprover']?['DisplayName']), '—', body('Get_item')?['AuthorityApprover']?['DisplayName'])}",
+   ```
+2. **`Report HTML`:**
+   - In the **Emergency CAB** table, after the *ECAB decision* row:
+     ```html
+     <tr><td class="l">ECAB approver</td><td class="v">@{outputs('Fields')?['CABApprover']}</td></tr>
+     ```
+   - In the **Change Advisory Board and Change Authority** table, after the *CAB decision* row and the *Authority decision* row respectively:
+     ```html
+     <tr><td class="l">CAB approver</td><td class="v">@{outputs('Fields')?['CABApprover']}</td></tr>
+     ```
+     ```html
+     <tr><td class="l">Authority approver</td><td class="v">@{outputs('Fields')?['AuthorityApprover']}</td></tr>
+     ```
+
+If the archive shows **—** for a name you know is set, check the internal names in **Get item › Show raw outputs**.
+
+### Part 7 tests
+
+| # | Do this | Expect |
+|---|---|---|
+| 1 | Open a **Normal** request in *Requested* or *TRB* | Neither approver shows |
+| 2 | Move it to **CAB** and open it as CM | **CAB approver** is an editable people picker; Authority approver isn't shown |
+| 3 | Open it as a CAB member who isn't on the CM team | CAB approver is read-only (—) |
+| 4 | With the CAB decision Approved but no approver picked, CM clicks **Move** | Error: *Pick the CAB approver…* |
+| 5 | CM picks the approver and clicks **Move** | Moves to Change Authority; CAB approver shows the name, read-only; **Authority approver** is editable for CM |
+| 6 | Pick the Authority approver and move on to Implementation, then Close | Both names stay on the request, read-only; History shows *✎ CAB approver: (blank) → …* |
+| 7 | Take an **Emergency** request to the ECAB | The field reads **ECAB approver**, editable for CM; no Authority approver at any stage |
+| 8 | Open a **Standard** request at any stage | Neither approver shows |
+| 9 | Close a Normal request and open its archive PDF *(if you did 7h)* | Both approver names are in the CAB and Authority section |
+
+**If something goes wrong:**
+- **"Expected record value… produces table values" on the card:** the column was created with *Allow multiple selections: Yes*. Set it to **No** in SharePoint, then remove and re-add the card as in Part 3b (Edit fields › Remove, save, close and reopen Studio).
+- **The picker finds no one:** type at least three letters of the name. The list comes from the site's people, so someone who has never visited the site may need their full email typed.
+- **A card leaves a gap or pushes a field onto its own row:** check **WidthFit** is `false` on both cards and that hidden cards (ECABNotes and the other notes) are still at the bottom of Edit fields.
