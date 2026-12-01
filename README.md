@@ -28,6 +28,7 @@ Standard changes go straight from Requested to Implementation, then Close. Emerg
 | [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md) | Separate flow that emails the HW or SW managers to update the CMDB when a change is completed (update Part 6g) |
 | [Forward-Schedule-of-Change.md](Forward-Schedule-of-Change.md) | Step-by-step build of the Schedule screen: a month calendar of planned changes with clash warnings and a day panel |
 | [User-Guide-Change-Manager.md](User-Guide-Change-Manager.md) | User guide for the CM team: every screen and button, and a change from submission to closure and archive. Also as [PDF](User-Guide-Change-Manager.pdf) |
+| [User-Guide-Submitter.md](User-Guide-Submitter.md) | Step-by-step guide for people submitting change requests, with pictures of each screen: choosing the type, the New Request form, fixing submit errors, Needs changes, implementing and emails. Also as [PDF](User-Guide-Submitter.pdf). Pictures and PDF are rebuilt by `docs/submitter-guide/build.py` |
 | [SharePoint-Intro.md](SharePoint-Intro.md) | Intro text for the Change Management SharePoint page: how to submit a request, the routes for each change type, and the schedule |
 | [hardware-cmdb](https://github.com/hinsonha0116/hardware-cmdb) (separate repository) | Plan for moving the hardware CMDB from the Excel/Power Query/macro workbook to Dataverse: tables, Dataflow, cleanup, app, flows, reports, cutover and timeline |
 | [TODO.md](TODO.md) | Everything left to implement, in order: test-site build, migration, and production follow-ups |
