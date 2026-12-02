@@ -25,18 +25,6 @@ It follows the **Change Enablement SOP** (sections 3.3, 4, 5 and 6, and checklis
 
 ## 1. Before you start
 
-### Do you need a change request?
-
-You need a CR for anything that **changes the network, the infrastructure, or an established baseline** (SOP 1.3 and 4.5):
-
-| Use | For | Where |
-|---|---|---|
-| **Change Request** (this guide) | Adding, changing or removing a service, system, network device, operating system, application or portal site. HW or SW that isn't on the baseline. New projects on the network. Changes to operational drawings | **Change Request Portal** |
-| **IT Request (ITR)** | Single-user requests for things already approved: installing baseline software, a new monitor, licence transfers | **IT Request Portal**. CM moves it to a CR if it turns out to be new or above baseline |
-| **ITRC / ITWG** | Major new capabilities and requirements from outside the A6 environment | ITRC/ITWG process. The A6 baseline changes that result are then submitted as CRs |
-
-Not sure? Ask the **Change Enablement (CM) team** before you start.
-
 ### Have these ready
 
 | You need | Notes |
