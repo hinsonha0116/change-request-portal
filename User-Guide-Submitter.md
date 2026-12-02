@@ -65,7 +65,7 @@ The change type decides **which boards review your request**, so pick it careful
 
 These are the routes each type takes through the portal:
 
-![The route for each change type](docs/submitter-guide/img/11-routes.png)
+![The route for each change type](docs/user-guides/img/11-routes.png)
 
 - **Standard** only if your change matches an approved Standard change model in the CM Master Documents Repository. **Name the model** in the description. If there's no model yet, submit it as **Normal** and ask in the description for it to become a Standard model.
 - **Emergency** only if it meets the criteria above. **Submit the CR, then call or message the CM team straight away.** If the ECAB decides it isn't an emergency, it's sent back to you and changed to Normal.
@@ -83,7 +83,7 @@ These are the routes each type takes through the portal:
 
 The portal opens on the **board**. You only see **your own requests** and requests that someone submitted **for you**.
 
-![The board](docs/submitter-guide/img/01-board.png)
+![The board](docs/user-guides/img/01-board.png)
 
 | # | Control | What it does |
 |---|---|---|
@@ -105,7 +105,7 @@ Before you choose your dates, check that nothing else is planned at the same pla
 
 1. On the board, click **Schedule**.
 
-![The Forward Schedule of Change](docs/submitter-guide/img/12-schedule.png)
+![The Forward Schedule of Change](docs/user-guides/img/12-schedule.png)
 
 2. Use **‹ ›** to find your month (**1**). **Today** jumps back to this month.
 3. Look at the days you want. Each chip is a planned change, showing its **CR number and A6 program**. Its colour is the request's stage. Hover over a chip to see its title.
@@ -123,13 +123,13 @@ On the board, click **+ Request a New Change**. The New Request screen opens.
 
 Fields with a red **\*** are required. Some fields only appear for some categories, so fill in the form from top to bottom.
 
-![The New Request screen, top half](docs/submitter-guide/img/02-new-top.png)
+![The New Request screen, top half](docs/user-guides/img/02-new-top.png)
 
 **Step 1 — Get the Rollback Plan template.** Click **Download Rollback Plan template** (**1**). Fill the PDF in and save it on your computer with "Rollback" in the file name. You'll attach it in step 15. *Skip this if you already have a completed plan.*
 
 **Step 2 — A6 program** (**2**). Pick the program the change affects. If it isn't in the list, pick **Other** and type the program name in the box that appears underneath:
 
-![Other program, and submitting for someone else](docs/submitter-guide/img/05-other-program.png)
+![Other program, and submitting for someone else](docs/user-guides/img/05-other-program.png)
 
 **Step 3 — Requested by** (**3**). This starts as **you**. If you're submitting for someone else, click ✕ to clear yourself, then type part of their **name or email** and pick them from the list. **Requester email** fills in by itself, and can't be typed over.
 
@@ -141,7 +141,7 @@ Fields with a red **\*** are required. Some fields only appear for some categori
 
 **Step 7 — Change type ⓘ** (**7**). **Standard**, **Normal** or **Emergency** (section 2). Hover over the label or the drop-down to see what each one means. The line under the box repeats it for the type you picked.
 
-![Change type help](docs/submitter-guide/img/05b-change-type-help.png)
+![Change type help](docs/user-guides/img/05b-change-type-help.png)
 
 **Step 8 — Priority, Risk and Impact** (**8**).
 
@@ -167,13 +167,13 @@ Fields with a red **\*** are required. Some fields only appear for some categori
 
 For Hardware, put **one serial number per line**:
 
-![Hardware details](docs/submitter-guide/img/04-hardware.png)
+![Hardware details](docs/user-guides/img/04-hardware.png)
 
 > If you change the category after typing details, the other category's details are not saved. Check them again.
 
 Scroll down for the rest of the form.
 
-![The New Request screen, bottom half](docs/submitter-guide/img/03-new-bottom.png)
+![The New Request screen, bottom half](docs/user-guides/img/03-new-bottom.png)
 
 **Step 13 — Affected systems** (**13**). The systems the change touches, e.g. *VDI connection servers, Exchange*. **Required for Network changes.**
 
@@ -187,7 +187,7 @@ Scroll down for the rest of the form.
 
 **Step 16 — Submit request** (**16**). Click **Submit request** at the top right. The portal checks the form, saves it, gives it a CR number and takes you back to the board.
 
-![Submitted](docs/submitter-guide/img/07-submitted.png)
+![Submitted](docs/user-guides/img/07-submitted.png)
 
 You'll see **Change request CR-2026-0NN submitted**, and your card appears in **1. Requested**. Write down the CR number: it's how everyone will refer to your change.
 
@@ -201,7 +201,7 @@ You'll see **Change request CR-2026-0NN submitted**, and your card appears in **
 
 If something is missing, a red bar appears at the top and nothing is saved. Fix what it says and click **Submit request** again.
 
-![An error when submitting](docs/submitter-guide/img/06-error.png)
+![An error when submitting](docs/user-guides/img/06-error.png)
 
 | Message | What to do |
 |---|---|
@@ -237,7 +237,7 @@ If something is missing, a red bar appears at the top and nothing is saved. Fix 
 
 Click your card on the board to open the request.
 
-![Your request in Requested](docs/submitter-guide/img/08-detail-requested.png)
+![Your request in Requested](docs/user-guides/img/08-detail-requested.png)
 
 | # | Part | What it's for |
 |---|---|---|
@@ -263,7 +263,7 @@ Once it has moved on, the details show as plain text and can't be changed. You c
 - **add attachments**, at every stage except Close,
 - **add comments**.
 
-![A request at the CAB](docs/submitter-guide/img/10-detail-cab.png)
+![A request at the CAB](docs/user-guides/img/10-detail-cab.png)
 
 > **Need to change the scope, systems or dates after it's left Requested?** Approval covers only what's in the CR. Add a comment explaining the change **and contact the CM team**, who will send the request back so it can be reviewed again (SOP 1.4).
 
@@ -276,12 +276,12 @@ Once it has moved on, the details show as plain text and can't be changed. You c
 ### Needs changes (from the TRB)
 The TRB may send a Normal request back to you instead of approving it. You'll get an email (*CR-… needs changes before TRB review*):
 
-![The needs-changes email](docs/submitter-guide/img/13-email.png)
+![The needs-changes email](docs/user-guides/img/13-email.png)
 
 1. Click the link in the email to open the request. It's back in **1. Requested**.
 2. Read what needs to change. It's on the **TRB** tab (**1**) and at the top of the **History** (**2**), starting *NEEDS CHANGES:*.
 
-![A request sent back with Needs changes](docs/submitter-guide/img/09-needs-changes.png)
+![A request sent back with Needs changes](docs/user-guides/img/09-needs-changes.png)
 
 3. **Fix the request** (**3**): edit the details, update the Description, or attach a new version of the Rollback Plan.
 4. Click **Save changes** (**4**).
@@ -305,7 +305,7 @@ If the CAB defers your request, or the Change Authority holds it, the decision s
 
 When your request reaches **Implementation**, you get *CR-… is approved for implementation*. Requesters are often the people doing the work. If that's you (SOP 3.7 and 6.7):
 
-![Implementation](docs/submitter-guide/img/14-implementation.png)
+![Implementation](docs/user-guides/img/14-implementation.png)
 
 1. Make the change **in the approved window**, following the approved plan and DISA STIGs, SRGs and vendor hardening guidance.
 2. Set the **Assignee(s)** (**1**), everyone doing the work, and the **Actual start** and **Actual end**.

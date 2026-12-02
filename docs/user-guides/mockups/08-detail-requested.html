@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #1F2937; background: #fff; overflow: hidden; }
+.screen { position: relative; width: 1366px; height: 768px; overflow: hidden; background: #fff; }
+.banner { position: absolute; left: 0; top: 0; right: 0; height: 60px; background: #1E3A6B; }
+.banner .title { position: absolute; left: 140px; top: 10px; height: 40px; line-height: 40px; color: #fff; font-size: 22px; font-weight: 700; white-space: nowrap; }
+.btn { position: absolute; height: 36px; line-height: 34px; text-align: center; border-radius: 4px; font-size: 14px; white-space: nowrap; border: 1px solid #1E3A6B; }
+.btn.white { background: #fff; color: #1E3A6B; }
+.btn.navy { background: #1E3A6B; color: #fff; border-color: #fff; }
+.btn.solid { background: #1E3A6B; color: #fff; }
+.btn.bold { font-weight: 700; }
+.badge { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: #C026D3; color: #fff; font-weight: 700;
+         font-size: 15px; line-height: 28px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.35); z-index: 50; border: 2px solid #fff; }
+.ib { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #C026D3; color: #fff; font-weight: 700;
+      font-size: 12.5px; line-height: 22px; text-align: center; margin-left: 8px; vertical-align: 1px; }
+.hl { outline: 3px solid #C026D3; outline-offset: 3px; }
+.rel { position: relative; }
+
+/* form */
+.form { position: absolute; left: 20px; top: 76px; width: 1326px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; row-gap: 6px; }
+.card { position: relative; padding: 4px 0 6px; }
+.card.full { grid-column: 1 / span 3; }
+.lbl { font-size: 13px; font-weight: 600; height: 20px; line-height: 20px; color: #1F2937; white-space: nowrap; }
+.lbl .star { color: #C00000; margin-right: 4px; }
+.ctl { position: relative; height: 32px; border: 1px solid #A6A6A6; border-radius: 3px; background: #fff; padding: 0 10px; line-height: 30px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.ctl.hint { color: #8A8A8A; }
+.ctl.multi { white-space: normal; line-height: 18px; padding-top: 6px; }
+.ctl.disabled { background: #F3F4F6; color: #9CA3AF; border-color: #D1D5DB; }
+.ctl.view { border-color: transparent; background: transparent; padding-left: 0; color: #374151; }
+.dd .chev { position: absolute; right: 0; top: 0; width: 30px; height: 30px; background: #3860B2; color: #fff; text-align: center; font-size: 12px; line-height: 30px; }
+.date { display: flex; gap: 6px; }
+.date .ctl { flex: none; }
+.cal { position: absolute; right: 8px; top: 0; color: #3860B2; font-size: 14px; }
+.chip { display: inline-block; background: #E5E7EB; border-radius: 12px; padding: 0 10px; height: 22px; line-height: 22px; margin-top: 4px; font-size: 12.5px; }
+.help { font-size: 11.5px; color: #6B7280; margin-top: 3px; height: 16px; }
+.toggle { display: flex; align-items: center; gap: 10px; height: 32px; }
+.toggle .pill { width: 46px; height: 22px; border-radius: 11px; position: relative; }
+.toggle .pill i { position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.attach { height: 110px; border: 1px solid #A6A6A6; border-radius: 3px; padding: 6px 10px; }
+.attach .file { display: flex; justify-content: space-between; height: 28px; line-height: 28px; border-bottom: 1px solid #F0F0F0; }
+.attach .add { color: #3860B2; margin-top: 6px; }
+.tip { position: absolute; z-index: 40; background: #fff; border: 1px solid #9CA3AF; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+       padding: 6px 9px; font-size: 12px; line-height: 17px; color: #111827; width: 470px; }
+
+/* notify */
+.notify { position: absolute; left: 0; top: 0; right: 0; height: 44px; z-index: 30; color: #fff; font-size: 14px; line-height: 44px; padding-left: 52px; }
+.notify.err { background: #A80000; }
+.notify.ok { background: #107C10; }
+.notify.warn { background: #FFF4CE; color: #1F2937; }
+.notify.warn .ic { border-color: #1F2937; }
+.btog { position: absolute; top: 15px; height: 40px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.btog .pill { width: 44px; height: 22px; border-radius: 11px; background: #C8C8C8; position: relative; }
+.btog .pill i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.notify .ic { position: absolute; left: 18px; top: 12px; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; line-height: 16px; text-align: center; font-size: 12px; font-weight: 700; }
+.notify .x { position: absolute; right: 22px; top: 0; font-size: 18px; }
+
+/* board */
+.bhead { position: absolute; left: 0; top: 0; right: 0; height: 80px; }
+.app-title { position: absolute; left: 20px; top: 15px; height: 40px; line-height: 40px; font-size: 20px; font-weight: 700; }
+.search { position: absolute; top: 15px; height: 40px; border: 1px solid #A6A6A6; border-radius: 3px; padding: 0 10px; line-height: 38px; color: #8A8A8A; }
+.bdd { position: absolute; top: 15px; height: 40px; border: 1px solid #A6A6A6; border-radius: 3px; padding: 0 10px; line-height: 38px; font-size: 12px; }
+.bdd .chev { position: absolute; right: 0; top: 0; width: 30px; height: 38px; background: #3860B2; color: #fff; text-align: center; line-height: 38px; font-size: 11px; }
+.cols { position: absolute; left: 0; top: 80px; right: 0; bottom: 0; display: flex; gap: 9px; padding: 4px; }
+.col { flex: 1; background: rgba(0,0,0,.05); position: relative; min-width: 0; }
+.col .h { height: 44px; line-height: 44px; color: #fff; font-weight: 600; font-size: 12px; padding-left: 10px; white-space: nowrap; overflow: hidden; }
+.bcard { position: relative; background: #fff; border: 1px solid rgba(0,0,0,.15); margin: 8px 4px 0; height: 116px; padding: 4px 6px 0 12px; }
+.bcard .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+.bcard .id { font-size: 11px; font-weight: 600; color: rgba(0,0,0,.55); height: 18px; white-space: nowrap; overflow: hidden; }
+.bcard .t { font-size: 13px; font-weight: 600; height: 36px; line-height: 17px; overflow: hidden; }
+.bcard .m { font-size: 11px; height: 18px; white-space: nowrap; overflow: hidden; }
+.bcard .o { font-size: 11px; height: 18px; color: rgba(0,0,0,.55); white-space: nowrap; overflow: hidden; }
+
+/* detail */
+.prog { position: absolute; left: 20px; top: 66px; width: 1326px; height: 70px; display: flex; }
+.step { flex: 1; text-align: center; }
+.step .c { width: 28px; height: 28px; border-radius: 50%; margin: 4px auto 0; color: #fff; font-weight: 700; font-size: 12px; line-height: 28px; }
+.step .n { font-size: 12px; margin-top: 6px; }
+.dform { position: absolute; left: 20px; top: 146px; width: 880px; height: 532px; overflow: hidden; }
+.dform .grid { column-gap: 20px; row-gap: 2px; }
+.dform .lbl { font-size: 12px; }
+.dform .ctl { height: 30px; line-height: 28px; font-size: 12.5px; }
+.dform .ctl.view { height: 24px; line-height: 22px; }
+.dform .dd .chev { height: 28px; line-height: 28px; }
+.sect { grid-column: 1 / span 3; font-weight: 700; color: #1E3A6B; border-bottom: 1px solid #D1D5DB; margin-top: 8px; padding-bottom: 2px; font-size: 12.5px; }
+.tabs { position: absolute; left: 920px; top: 146px; width: 426px; height: 30px; display: flex; }
+.tab { width: 71px; text-align: center; line-height: 28px; font-size: 12px; border-bottom: 2px solid #E5E7EB; color: #4B5563; }
+.tab.on { border-bottom-color: #1E3A6B; color: #1E3A6B; background: #E6EEF9; }
+.tab.b { font-weight: 700; }
+.note { position: absolute; left: 920px; top: 180px; width: 426px; height: 190px; border: 1px solid #A6A6A6; border-radius: 3px; padding: 8px 10px; font-size: 12.5px; line-height: 18px; }
+.note.ro { background: #F9FAFB; border-color: #E5E7EB; }
+.hist-h { position: absolute; left: 920px; top: 382px; font-weight: 700; font-size: 13px; }
+.hist { position: absolute; left: 920px; top: 406px; width: 426px; height: 272px; overflow: hidden; }
+.hrow { border-bottom: 1px solid #E5E7EB; padding: 5px 2px; font-size: 12px; line-height: 16px; }
+.hrow b { color: #111827; }
+.hrow .w { color: #6B7280; font-size: 11px; }
+.abar { position: absolute; left: 0; bottom: 0; width: 1366px; height: 80px; background: rgba(0,0,0,.05); }
+.abtn { position: absolute; top: 22px; height: 40px; line-height: 38px; text-align: center; border-radius: 4px; font-size: 13px; border: 1px solid #1E3A6B; background: #fff; color: #1E3A6B; }
+.cmt { position: absolute; top: 22px; height: 40px; border: 1px solid #A6A6A6; border-radius: 3px; background: #fff; padding: 0 10px; line-height: 38px; color: #8A8A8A; }
+
+/* schedule */
+.wk { position: absolute; left: 20px; top: 72px; width: 924px; display: flex; }
+.wk div { flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: #4B5563; height: 28px; line-height: 28px; }
+.month { position: absolute; left: 20px; top: 100px; width: 924px; height: 652px; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; }
+.day { border: 1px solid rgba(0,0,0,.12); margin: -1px 0 0 -1px; position: relative; padding: 24px 4px 0; overflow: hidden; }
+.day.out { background: #F5F5F5; }
+.day.sel { background: #E6EEF9; }
+.day .dn { position: absolute; left: 4px; top: 3px; width: 26px; height: 20px; line-height: 20px; text-align: center; font-size: 12px; border-radius: 3px; }
+.day.out .dn { color: #9CA3AF; }
+.day .dn.today { background: #1E3A6B; color: #fff; }
+.cchip { height: 18px; line-height: 16px; font-size: 10.5px; color: #fff; padding: 0 4px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; border: 2px solid transparent; }
+.cchip.clash { border-color: #FF0000; }
+.dp-title { position: absolute; left: 964px; top: 72px; font-size: 15px; font-weight: 700; }
+.dp { position: absolute; left: 964px; top: 104px; width: 382px; }
+.drow { border: 1px solid #E5E7EB; border-left: 5px solid; padding: 6px 8px; margin-bottom: 6px; font-size: 12px; line-height: 17px; }
+.drow .warn { color: #B91C1C; font-weight: 600; }
+.legend { position: absolute; left: 964px; top: 716px; width: 382px; font-size: 11px; color: rgba(0,0,0,.55); }
+
+/* email */
+.mail { position: absolute; inset: 0; background: #F3F4F6; }
+.mail .win { position: absolute; left: 40px; top: 24px; right: 40px; bottom: 24px; background: #fff; border: 1px solid #D1D5DB; box-shadow: 0 2px 10px rgba(0,0,0,.12); padding: 26px 34px; }
+.mail .subj { font-size: 21px; font-weight: 600; margin-bottom: 14px; }
+.mail .from { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #E5E7EB; padding-bottom: 14px; margin-bottom: 18px; }
+.mail .av { width: 40px; height: 40px; border-radius: 50%; background: #1E3A6B; color: #fff; text-align: center; line-height: 40px; font-weight: 700; }
+.mail table td { padding: 6px; font-size: 14px; vertical-align: top; }
+.mail a { color: #0F6CBD; }
+html,body{width:1366px;height:768px}</style></head><body><div class="screen"><div class="banner"><div class="btn white" style="left:16px;top:12px;width:110px">&#8592; Board</div><div class="title" style="max-width:1050px;overflow:hidden">CR-2026-015 — Upgrade VDI client to Horizon 2406</div><div class="btn white " style="left:1206px;top:12px;width:140px">Save changes</div><span class="badge" style="left:1332px;top:0px">1</span></div><div class="prog"><div class="step"><div class="c" style="background:#6B7280;color:#fff">1</div><div class="n" style="font-weight:700">Requested</div></div><div class="step"><div class="c" style="background:rgba(0,0,0,.12);color:rgba(0,0,0,.55)">2</div><div class="n" style="font-weight:400">Technical Review Board</div></div><div class="step"><div class="c" style="background:rgba(0,0,0,.12);color:rgba(0,0,0,.55)">3</div><div class="n" style="font-weight:400">Change Advisory Board</div></div><div class="step"><div class="c" style="background:rgba(0,0,0,.12);color:rgba(0,0,0,.55)">4</div><div class="n" style="font-weight:400">Change Authority</div></div><div class="step"><div class="c" style="background:rgba(0,0,0,.12);color:rgba(0,0,0,.55)">5</div><div class="n" style="font-weight:400">Implementation</div></div><div class="step"><div class="c" style="background:rgba(0,0,0,.12);color:rgba(0,0,0,.55)">6</div><div class="n" style="font-weight:400">Post Implementation Review</div></div><div class="step"><div class="c" style="background:rgba(0,0,0,.12);color:rgba(0,0,0,.55)">7</div><div class="n" style="font-weight:400">Close</div></div><span class="badge" style="left:-14px;top:0px">2</span></div><div class="dform"><div class="grid" style="margin-top:-0px"><div class="card"><div class=""><div class="lbl"><span class="star">*</span>A6 program</div><div class="ctl dd">VDI<span class="chev">&#9660;</span></div></div></div><div class="card"><div class=""><div class="lbl">Requested by</div><div class="ctl view">Keegan Bowman</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>DSN</div><div class="ctl ">314-480-1234</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Title</div><div class="ctl ">Upgrade VDI client to Horizon 2406</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Category</div><div class="ctl dd">Software<span class="chev">&#9660;</span></div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Change type</div><div class="ctl dd">Normal<span class="chev">&#9660;</span></div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Priority</div><div class="ctl dd">3 - Moderate<span class="chev">&#9660;</span></div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Risk</div><div class="ctl dd">3 - Moderate<span class="chev">&#9660;</span></div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Impact</div><div class="ctl dd">2 - High<span class="chev">&#9660;</span></div></div></div><div class="card"><div class=""><div class="lbl">Planned start</div><div class="ctl ">15 Dec 2026 18:00</div></div></div><div class="card"><div class=""><div class="lbl">Planned end</div><div class="ctl ">15 Dec 2026 22:00</div></div></div><div class="card"><div class=""><div class="lbl">Outage expected?</div><div class="toggle"><div class="pill" style="background:#3860B2"><i style="left:27px"></i></div>Yes</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Outage duration</div><div class="ctl ">2 hours</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Location</div><div class="ctl ">Ramstein AB, Bldg 2105</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Software name</div><div class="ctl ">VMware Horizon Client</div></div></div><div class="card"><div class=""><div class="lbl"><span class="star">*</span>Current version</div><div class="ctl ">2312</div></div></div><div class="card"><div class=""><div class="lbl">New version (if applicable)</div><div class="ctl ">2406</div></div></div><div class="card"><div class=""><div class="lbl">Affected systems</div><div class="ctl ">VDI connection servers, 1,200 VDI desktops</div></div></div><div class="card full"><div class=""><div class="lbl">Attachments</div><div class="ctl" style="height:58px;line-height:22px;padding-top:4px">&#128206; CR VDI client - Rollback Plan.pdf<br>&#128206; Horizon 2406 test results.xlsx</div></div></div></div></div><span class="badge" style="left:872px;top:140px">3</span><div class="tabs"><div class="tab on b">Description</div></div><span class="badge" style="left:1330px;top:146px">4</span><div class="note ">Upgrade the Horizon Client on all VDI zero/thin clients from 2312 to 2406 to fix the display-freeze issue and stay on a supported version. Pushed by SCCM in two waves:<br>1. Bldg 2105 pilot (40 clients)<br>2. Everyone else</div><div class="hist-h">History</div><span class="badge" style="left:990px;top:378px">5</span><div class="hist"><div class="hrow"><b>Created</b><br>Submitted in the app by Keegan Bowman<br><span class="w">Keegan Bowman · 01 Dec 2026 09:14</span></div></div><div class="abar"><div class="abtn " style="left:378px;width:110px;">Add comment</div><div class="cmt " style="left:494px;width:515px">Comment for the history log</div><span class="badge" style="left:480px;top:8px">6</span></div></div></body></html>

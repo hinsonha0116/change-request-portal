@@ -1,48 +1,55 @@
 # Change Request Portal: Change Manager's guide
 
-This guide is for the **Change Management (CM) team**. It walks through every part of the Change Request Portal, then follows a change from the moment it's submitted to the moment it's closed and archived.
+This guide is for the **Change Enablement (CM) team**. It walks through the portal as the CM team sees it, then takes you step by step through a change, from the moment it's submitted to the moment it's closed and archived.
 
-> **This guide describes the app as built from the [build guide](Change-Request-PowerApp-Guide.md).** The pending updates in [DetailScreen-Fixes.md](DetailScreen-Fixes.md) change a few things. They're listed in the last section, **Coming with the next update**.
+It follows the **Change Enablement SOP** and the portal as built, including the updates in [DetailScreen-Fixes.md](DetailScreen-Fixes.md): the Emergency CAB, software and hardware details, the CMDB tasker and *CMDB updated* check, several assignees, a History line for every field change, and the CAB and Authority approvers. Submitters have their own guide: [User-Guide-Submitter.md](User-Guide-Submitter.md).
+
+> **The pictures are drawings of the portal's screens, not screenshots.** Names, numbers and dates in them are examples. Pink numbered circles match the numbered steps in the text.
 
 ## Contents
+
 1. [The portal at a glance](#1-the-portal-at-a-glance)
 2. [Opening the portal](#2-opening-the-portal)
 3. [The board](#3-the-board)
-4. [Submitting a change request](#4-submitting-a-change-request)
-5. [The request screen](#5-the-request-screen)
-6. [A change from start to finish](#6-a-change-from-start-to-finish)
-7. [Sending back, rejecting and commenting](#7-sending-back-rejecting-and-commenting)
-8. [Emails](#8-emails)
-9. [The Schedule](#9-the-schedule)
-10. [The change archive](#10-the-change-archive)
-11. [Looking after the portal](#11-looking-after-the-portal)
-12. [Quick reference](#12-quick-reference)
-13. [Coming with the next update](#13-coming-with-the-next-update)
+4. [The request screen](#4-the-request-screen)
+5. [Submitting for someone else](#5-submitting-for-someone-else)
+6. [A Normal change, step by step](#6-a-normal-change-step-by-step)
+7. [Emergency changes](#7-emergency-changes)
+8. [Standard changes](#8-standard-changes)
+9. [Sending back, rejecting and commenting](#9-sending-back-rejecting-and-commenting)
+10. [Emails](#10-emails)
+11. [The Schedule](#11-the-schedule)
+12. [The change archive](#12-the-change-archive)
+13. [Your daily routine and looking after the portal](#13-your-daily-routine-and-looking-after-the-portal)
+14. [Quick reference](#14-quick-reference)
 
 ---
 
 ## 1. The portal at a glance
 
-Every change to A6 systems is raised as a **change request** and moves through review stages until it's closed. The portal keeps the request, every decision, the notes from each stage, the attachments and a full history in one place.
+Every change to A6 systems is raised as a **change request (CR)** and moves through review stages until it's closed. The portal keeps the request, every decision, the notes from each stage, the attachments and a full history in one place.
 
 ### The stages
 
-| # | Stage | What happens | Must be true before it moves on |
-|---|---|---|---|
-| 1 | **Requested** | The requester submits; CM checks it's complete | — |
-| 2 | **Technical Review Board (TRB)** | The TRB checks the technical plan, testing and rollback plan | TRB decision = **Approved** |
-| 3 | **Change Advisory Board (CAB)** | The CAB reviews risk, impact and timing | CAB decision = **Approved** |
-| 4 | **Change Authority** | The Change Authority gives final approval | Authority decision = **Approved** |
-| 5 | **Implementation** | The assignee makes the change and clicks **✔ Completed** | Implementation notes filled in |
-| 6 | **PIR** (Post Implementation Review) | CM confirms the change worked | PIR outcome chosen |
-| 7 | **Close** | Done, or rejected | — |
+| Stage | What happens | Must be true before it moves on |
+|---|---|---|
+| **Requested** | The requester submits. You check it's complete | — |
+| **Technical Review Board (TRB)** *(Normal)* | The TRB checks the technical plan, testing and Rollback Plan | TRB decision = **Approved** |
+| **Emergency CAB (ECAB)** *(Emergency)* | The CAB members decide quickly on an urgent change | ECAB decision = **Approved**, ECAB approver picked |
+| **Change Advisory Board (CAB)** *(Normal)* | The CAB reviews risk, impact, security and timing | CAB decision = **Approved**, CAB approver picked |
+| **Change Authority** *(Normal)* | The Change Authority gives final approval | Authority decision = **Approved**, Authority approver picked |
+| **Implementation** | The implementer makes the change and clicks **✔ Completed** | Implementation notes filled in, **CMDB updated** = Yes |
+| **PIR** (Post Implementation Review) *(Normal and Emergency)* | You confirm the change worked | PIR outcome chosen |
+| **Close** | Done, or rejected. The record is archived | — |
 
 ### The route depends on the change type
+
+![The route for each change type](docs/user-guides/img/11-routes.png)
 
 | Change type | Route |
 |---|---|
 | **Normal** | Requested → TRB → CAB → Change Authority → Implementation → PIR → Close |
-| **Emergency** | Requested → CAB → Change Authority → Implementation → PIR → Close |
+| **Emergency** | Requested → ECAB → Implementation → PIR → Close |
 | **Standard** | Requested → Implementation → Close |
 | *Informational (older requests only)* | Requested → CAB → Change Authority → Implementation → PIR → Close |
 
@@ -52,14 +59,15 @@ The portal knows each route. **Move** always goes to the next stage on that requ
 
 | Role | Can |
 |---|---|
-| **CM team (you)** | See every request · **Move** requests forward · **Send back** · edit the request while in *Requested* · record the PIR outcome |
-| **TRB members** | See every request · record the TRB decision and checklist · **Needs changes** · **Reject** at the TRB |
-| **CAB members** | See every request · record the CAB decision · **Reject** at the CAB |
-| **Change Authority** | See every request · record the Authority decision · **Reject** at the Authority stage |
-| **Implementer / assignee** | Fill in implementation details · **✔ Completed** |
+| **CM team (you)** | See every request · edit any request while in *Requested* · **Move** requests forward · **Send back** · pick the **CAB / ECAB and Authority approvers** · set **CMDB updated** · record the PIR outcome |
+| **TRB members** | See every request · record the TRB decision, checklist and notes · **Needs changes** · **Reject** at the TRB |
+| **CAB members** | See every request · record the **CAB** and **ECAB** decisions and notes · **Reject** at the CAB or ECAB |
+| **Change Authority** | See every request · record the Authority decision and notes · **Reject** at the Change Authority |
+| **HW and SW managers** | See every request · get the new-request emails and the CMDB tasker · set **CMDB updated** during Implementation |
+| **Implementer / assignee** | Fill in implementation details · correct software versions or serial numbers · **✔ Completed** |
 | **Requesters** (everyone else) | Submit requests · see only their own, or ones submitted for them · edit them while in *Requested* · **Add comment** |
 
-**Only the CM team moves requests between stages.** The boards record their decisions, and CM moves the request on once the decision is in. Someone can hold more than one role: a CM team member who is also on the CAB can approve and move in one step.
+**Only the CM team moves requests between stages.** The boards record their decisions, and you move the request on once the decision is in. Someone can hold more than one role: a CM team member who is also on the CAB can set *Approved*, pick the approver and click **Move** in one go.
 
 ---
 
@@ -79,326 +87,425 @@ If the app ever looks out of date after an update, close it completely and open 
 
 The board is the home screen. It has one column per stage, and each change request is a card in its stage's column.
 
-### The header
+![The board, as the CM team sees it](docs/user-guides/img/cm-01-board.png)
 
-| Control | What it does |
-|---|---|
-| **Search** | Finds requests whose **title** or **CR number** starts with what you type. Typing `CR-2026-01` finds CR-2026-010 to 019 |
-| **Category filter** | All categories · Hardware · Software · Network |
-| **Type filter** | All types · Standard · Normal · Emergency |
-| **All requests / My requests** | You see everyone's requests. Switch to *My requests* to see only the ones you submitted or that were submitted for you |
-| **⟳ Refresh** | Reloads the board now. It also refreshes itself every minute |
-| **Schedule** | Opens the calendar of planned changes (section 9) |
-| **+ Request a New Change** | Opens the New Request screen (section 4) |
+| # | Control | What it does |
+|---|---|---|
+| 1 | **Search** | Finds requests whose **title** or **CR number** starts with what you type. Typing `CR-2026-01` finds CR-2026-010 to 019 |
+| 2 | **Category · Type filters** | All categories · Hardware · Software · Network, and All types · Standard · Normal · Emergency |
+| 3 | **All requests / My requests** | You see everyone's requests. Switch to *My requests* to see only the ones you submitted or that were submitted for you. Requesters don't get this switch: they only ever see their own |
+| 4 | **⟳ Refresh** | Reloads the board now. It also refreshes itself every minute |
+| 5 | **Schedule** | Opens the calendar of planned changes (section 11) |
+| 6 | **+ Request a New Change** | Opens the New Request screen (section 5) |
+| 7 | **The ECAB column** | Appears only while an Emergency change is at the ECAB, then disappears once it moves on. The other columns renumber themselves |
+| 8 | **✔ Complete** | The implementer has clicked Completed. The request is waiting for **you** to check it and move it on |
 
-The number in each column header, e.g. **3. CAB (4)**, is how many cards are in that column with the current search and filters.
+The number in each column header, e.g. **4. CAB (1)**, is how many cards are in that column with the current search and filters.
 
-### The cards
+**Reading a card:**
 
 ```
-┃ CR-2026-014   ✔ Complete              ← CR number; ✔ Complete once the implementer has finished
-┃ Replace VDI gateway certificates      ← title
-┃ High · Hardware · Normal              ← priority · category · change type
+┃ CR-2026-015                           ← CR number (✔ Complete once the implementer has finished)
+┃ Upgrade VDI client to Horizon 2406    ← title
+┃ Moderate · Software · Normal          ← priority · category · change type
 ┃ Risk Moderate · Impact High
-┃ Keegan Bowman · VDI · 12 Nov 2026     ← requester · A6 program · submitted
+┃ Keegan Bowman · VDI · 01 Dec 2026     ← requester · A6 program · submitted
 ```
 
 - **The coloured stripe** on the left is the priority: red = Critical, orange = High, gold = Moderate, grey = Low.
-- **✔ Complete** (green) appears in the Implementation column once the implementer has clicked Completed. It means the request is waiting for **you** to move it on.
 - **Each column is sorted** by last changed, newest at the top.
 - **Click a card** to open the request.
 
-> **Tip:** the board only hides other people's requests inside the app. Anyone with access to the SharePoint site could still open the list directly.
+> The board only hides other people's requests inside the app. Anyone with access to the SharePoint site could still open the list directly.
 
 ---
 
-## 4. Submitting a change request
+## 4. The request screen
 
-Anyone can submit a request, including the CM team on someone else's behalf.
+Click any card to open its request. This is a Normal request in *Requested*, as the CM team sees it:
 
-1. Click **+ Request a New Change**.
-2. **Requested by** starts as you. To submit for someone else, start typing their name or email and pick them. Their email fills in automatically.
-3. Fill in the form:
+![The request screen in Requested](docs/user-guides/img/cm-02-requested.png)
 
-   | Field | Notes |
-   |---|---|
-   | **A6 program** | Pick from the list |
-   | **DSN** | Required |
-   | **Title** | A short description of the change |
-   | **Category · Change type · Priority · Risk · Impact** | All required |
-   | **Planned start / end** | Optional, but needed for the change to appear on the Schedule. End can't be before start |
-   | **Outage expected?** | If **Yes**, **Outage duration** becomes required |
-   | **Location** | Base and building |
-   | **Affected systems** | What the change touches |
-   | **Description · Impact details · Justification** | What, who's affected, and why |
-   | **Attachments** | The **completed Rollback Plan** is required. Add any other files too |
+| # | Part | What it's for |
+|---|---|---|
+| 1 | **The form** | The request's fields. Fields appear as the request reaches their stage, and can only be edited at their own stage by the right people |
+| 2 | **Save changes** | Saves your edits without moving the request. **← Board** (or **← Schedule**) goes back |
+| 3 | **Notes** | Description, TRB, ECAB, CAB, Authority, Implement and PIR tabs. A tab appears once the request reaches that stage. Only the current stage's note is editable, and that tab is **bold** |
+| 4 | **History** | Every event, newest first, with who and when. *✎ Changes* lines show each field that was changed on save, with the old and new values |
+| 5 | **Move to … →** | Saves, checks the stage's rule, and moves to the next stage on the route |
 
-4. **Download Rollback Plan template** at the top gives the blank PDF to fill in.
-5. Click **Submit request**. The portal checks every required field and that a file is attached. You'll see *Change request CR-2026-0NN submitted*, and the card appears in **1. Requested**.
+Above the form, the **progress tracker** shows the stages on this request's route: **green** = done, **coloured** = where it is now, **grey** = still to come.
 
-**What happens next:**
-- The History starts with *Created: Submitted in the app by … (on behalf of …)*.
-- The **CM team** gets a *New change request* email. **SW** or **HW managers** get one too for Software or Hardware changes.
-- Both the submitter and the person it was submitted for can see it on their board.
-
-**CR numbers** look like **CR-2026-001**. The middle part is the year, and the count restarts at 001 every 1 January. Requests from before this numbering keep their old number, e.g. CR-00012.
-
----
-
-## 5. The request screen
-
-Click any card to open its request.
-
-### The banner
-- **← Board** (or **← Schedule**, if you came from the calendar) goes back.
-- The **CR number and title**.
-- **Save changes** saves your edits without moving the request.
-
-### The progress tracker
-A row of numbered circles for the stages on this request's route. **Green** = done, **coloured** = where it is now, **grey** = still to come.
-
-### The form (left)
-Fields appear as the request reaches their stage, and are only editable at their own stage, by the right people:
+### Who can edit what
 
 | Fields | Editable when | By |
 |---|---|---|
-| The request details (program, title, category, type, priority, risk, impact, dates, outage, location, affected systems, impact details, justification) | in *Requested* | anyone who can open it, including CM |
+| The request details (program, title, category, type, priority, risk, impact, dates, outage, location, affected systems, description) | in *Requested* | anyone who can open it, including you |
+| Software name and versions, or make, model and serial numbers | in *Requested*, and again in *Implementation* | anyone (the implementer corrects them to what was installed) |
 | TRB decision and checklist (rollback plan reviewed, tested, security / STIG reviewed) | at the TRB | TRB members |
+| ECAB decision | at the ECAB | CAB members |
 | CAB decision | at the CAB | CAB members |
 | Authority decision | at the Change Authority | Change Authorities |
-| Assignee · Actual start / end | in Implementation | anyone |
-| PIR outcome | at PIR | anyone (CM records it) |
+| **CAB / ECAB approver**, **Authority approver** | at that stage | **CM team** |
+| Assignee(s) · Actual start / end | in Implementation | anyone |
+| **CMDB updated** | in Implementation | CM team, HW and SW managers |
+| PIR outcome | at PIR | anyone (you record it) |
 | Attachments | at every stage except Close | anyone |
 
-Read-only fields show as plain text. Empty optional fields are hidden once the request has left *Requested*.
+Read-only fields show as plain text. Empty optional fields are hidden once the request has left *Requested*. A comment you type but don't post is cleared when you leave the screen.
 
-### Notes (top right)
-Tabs: **Description · TRB · CAB · Authority · Implement · PIR**. A tab appears once the request reaches that stage.
-- **Only one note is editable at a time:** the current stage's note, for the people who work on that stage. That tab is shown in **bold**.
-- Every other tab is read-only and scrolls if it's long.
-- When you open a request, or after a move, the box jumps to the current stage's tab.
-
-| Note | Editable when | By |
-|---|---|---|
-| Description | in *Requested* | anyone |
-| TRB notes | at the TRB | TRB members |
-| CAB notes | at the CAB | CAB members |
-| Authority notes | at the Change Authority | Change Authorities |
-| Implementation notes | in Implementation | anyone |
-| PIR notes | at PIR | anyone |
-
-### History (bottom right)
-Every event, newest first, with who and when:
-- **Created** — the submission
-- **Requested → Technical Review Board** — a move, with the comment typed at the time
-- **Comment (CAB)** — a comment added without moving
-- **✔ Implementation complete** — the implementer clicked Completed
-- **REJECTED: …** / **NEEDS CHANGES: …** — in the comment of those moves
-
-### The action bar (bottom)
+### The action bar
 
 | Button | Who sees it | What it does |
 |---|---|---|
 | **← Send back** | CM, at any stage except Requested and Close | Returns the request to the previous stage on its route. **A comment is required** |
-| **Reject** | TRB / CAB / Authority members at their own stage | Closes the request as *Rejected*. **A comment is required** |
-| **✔ Completed** | Anyone, in Implementation (until clicked) | Marks the work done and emails the CM team. Needs implementation notes |
+| **Reject** | TRB / ECAB / CAB / Authority members at their own stage | Closes the request as *Rejected*. **A comment is required** |
+| **✔ Completed** | Anyone, in Implementation (until clicked) | Marks the work done, emails the CM team and sends the CMDB tasker. Needs implementation notes |
 | **Needs changes** | TRB members at the TRB | Sends the request back to the requester. **A comment is required** |
-| **Add comment** | Everyone | Adds the comment to the History without moving the request |
+| **Add comment** | Everyone | Adds the comment to the History without moving the request. No email |
 | *comment box* | Everyone | The comment that goes with the next action |
 | **Move to … →** | CM, at any stage except Close | Saves, checks the stage's rule, and moves to the next stage on the route |
 
-**Every button saves first.** You never lose an edit by clicking Move, and a board member who is also on the CM team can set *Approved* and click **Move** in one step.
-
-A comment you type but don't post is cleared when you leave the screen.
+**Every button saves first.** You never lose an edit by clicking Move.
 
 ---
 
-## 6. A change from start to finish
+## 5. Submitting for someone else
 
-This follows a **Normal** change. The differences for Emergency and Standard changes come after.
+Anyone can submit a request, including you on someone else's behalf. The steps are the same as in the [submitter's guide](User-Guide-Submitter.md#5-submit-your-request-step-by-step), section 5.
 
-### Stage 1 — Requested: check it's complete
+![The New Request screen](docs/user-guides/img/02-new-top.png)
+
+1. On the board, click **+ Request a New Change**.
+2. In **Requested by** (**3**), click ✕ to clear yourself, then type part of the person's **name or email** and pick them. **Requester email** fills in by itself.
+3. Fill in the rest of the form, attach the completed **Rollback Plan**, and click **Submit request**.
+
+The History starts with *Created: Submitted in the app by you on behalf of …*. Both of you see the request on your boards, and both get the requester emails.
+
+**CR numbers** look like **CR-2026-015**. The middle part is the year, and the count restarts at 001 every 1 January. Requests from before this numbering keep their old number, e.g. CR-00012.
+
+---
+
+## 6. A Normal change, step by step
+
+### Stage 1 — Requested: check it and move it on
+
 You'll get the *New change request* email, or you'll see the card in **1. Requested**.
 
-1. Open the request and check:
-   - the details are complete and make sense,
-   - the **change type** is right (it decides the route),
-   - the **Rollback Plan** is attached and filled in,
-   - the **planned dates** are set, and the **Schedule** shows no clash (section 9).
-2. **Fix small things yourself.** While the request is in *Requested*, you can edit any request field and the Description, then click **Save changes**.
-3. **For anything bigger, ask the requester.** Type a question and click **Add comment**, or contact them directly. Requesters can edit their own request while it's in *Requested*.
-4. When it's ready, type a short comment if you like and click **Move to Technical Review Board →**.
+**Step 1 — Open the request and check it** (SOP checklist C.2):
+
+- the details are complete and make sense,
+- the **change type** is right, because it decides the route. A **Standard** request must match an approved Standard change model. An **Emergency** request must meet the Emergency criteria (delay would cause or prolong an outage or a drop in service),
+- **category, priority, risk and impact** are sensible,
+- the **software or hardware details** are filled in for the category,
+- the **Rollback Plan** is attached and filled in,
+- the **planned dates** are set, and the **Schedule** shows no unresolved clash (section 11).
+
+**Step 2 — Fix small things yourself** (**1**). While the request is in *Requested*, you can edit any field and the Description. Click **Save changes** (**2**). Each change you make shows in the History (**4**) as *✎ Changes (Requested)*, e.g. *Priority: 3 - Moderate → 2 - High*.
+
+**Step 3 — For anything bigger, ask the requester.** Type your question and click **Add comment**, and contact them directly, since comments don't send emails. Requesters can edit their own request while it's in *Requested*.
+
+**Step 4 — Move it on.** Type a short comment if you like and click **Move to Technical Review Board →** (**5**). The TRB members get *CR-… is ready for TRB review*.
 
 > The TRB decision is reset to *Pending* every time a request moves into the TRB.
 
 ### Stage 2 — TRB
-The TRB members get an email (*… is ready for TRB review*).
+
+The TRB member works on the request. If you're on both the CM team and the TRB, you see every button, as here. Otherwise you only see the buttons for your roles.
+
+![A request at the TRB](docs/user-guides/img/cm-03-trb.png)
 
 The TRB member:
-- ticks the **checklist** items that apply (none are required),
-- writes **TRB notes**,
-- sets the **TRB decision**:
 
-| TRB decision | What happens next |
-|---|---|
-| **Approved** | They click **Save changes**. You then click **Move to Change Advisory Board →** |
-| **Needs changes** | They type what needs to change and click **Needs changes**. The request goes straight back to **Requested**, the TRB notes get a *NEEDS CHANGES: …* line, and the requester gets an email. Once it's fixed, you move it to the TRB again |
-| **Rejected** | They type the reason and click **Reject**. The request closes as *Rejected* (section 7) |
+1. sets the **TRB decision** and ticks the **checklist** items that apply (**1**). None of the checklist items are required,
+2. writes **TRB notes** on the **TRB** tab (**2**),
+3. then, depending on the decision:
+
+| TRB decision | They click | What happens next |
+|---|---|---|
+| **Approved** | **Save changes** | You click **Move to Change Advisory Board →** (**6**) |
+| **Rejected** | **Reject** (**3**), with the reason in the comment box | The request closes as *Rejected* (section 9) |
+| **Needs changes** | **Needs changes** (**4**), with what needs to change in the comment box | It goes straight back to **Requested**. The TRB notes get a *NEEDS CHANGES: …* line, and the requester gets an email. Once it's fixed, you move it to the TRB again |
+
+**← Send back** (**5**) is yours, for returning it to *Requested* yourself (section 9).
 
 If you click **Move** before the decision is *Approved*, you'll see *The TRB decision must be Approved before this change can move on*.
 
 ### Stage 3 — CAB
-The CAB members get an email (*… is ready for CAB review*). A CAB member sets the **CAB decision**, writes **CAB notes**, and saves, or rejects. Once it's *Approved*, you click **Move to Change Authority →**.
+
+The CAB members get *CR-… is ready for CAB review*. Put the request on the next CAB agenda, published at least two working days before the meeting.
+
+![A request at the CAB](docs/user-guides/img/cm-04-cab.png)
+
+1. After the meeting, a CAB member sets the **CAB decision** (**1**) and writes the **CAB notes**, or rejects it.
+2. **You pick the CAB approver** (**2**): the person who approved it at the meeting. Type part of their name and pick them.
+3. Click **Move to Change Authority →** (**3**). Move saves first, so you can pick the approver and move in one click.
+
+**If the CAB defers it,** the decision stays **Pending** and the reason goes in the CAB notes. It comes back at the next CAB.
+
+**If the approver is missing,** Move stops and tells you:
+
+![Move blocked until the approver is picked](docs/user-guides/img/cm-05-gate.png)
 
 ### Stage 4 — Change Authority
-The Change Authority gets an email (*… is awaiting Change Authority approval*). They set the **Authority decision** and notes, or reject. Once it's *Approved*, you click **Move to Implementation →**. The requester (CC CM) gets *… is approved for implementation*.
+
+The Change Authority gets *CR-… is awaiting Change Authority approval*. Put the request on the next Change Authority agenda.
+
+1. A Change Authority member sets the **Authority decision** and notes, or rejects it. If they hold it, the decision stays **Pending** and the reason goes in the Authority notes.
+2. You pick the **Authority approver**, the same way as the CAB approver.
+3. Click **Move to Implementation →**. The requester (CC CM) gets *CR-… is approved for implementation*.
+
+The approvers stay on the request, read-only, once it has moved on.
 
 ### Stage 5 — Implementation
+
 The implementer:
-1. sets the **Assignee** and the **Actual start / end** as the work happens,
-2. writes **Implementation notes**: what was done and any issues,
-3. clicks **✔ Completed**.
 
-Completed needs implementation notes. It adds *✔ Implementation complete* to the History, shows **✔ Complete** on the board card, and emails the **CM team** (*… has been completed by the implementer*).
+1. sets the **Assignee(s)**, everyone doing the work, and the **Actual start / end**,
+2. corrects the **software versions or serial numbers** if they differ from what was installed,
+3. writes **Implementation notes**: what was done and any issues,
+4. clicks **✔ Completed**. It needs implementation notes.
 
-You then check the notes and dates, and click **Move to PIR →**. The CM team gets *… has been implemented and is ready for PIR*.
+**✔ Completed** adds *✔ Implementation complete* to the History (**1**), shows **✔ Complete** on the board card, and emails the CM team (*CR-… has been completed by the implementer*). It also sends the **CMDB tasker** to the HW or SW managers:
 
-> You can move a request on without the implementer clicking Completed, as long as there are implementation notes. Completed is the implementer's signal to you.
+![A request in Implementation, ready to move to PIR](docs/user-guides/img/cm-08-implementation.png)
+
+![The CMDB tasker email](docs/user-guides/img/cm-09-tasker-email.png)
+
+| Category | Tasker goes to | CC |
+|---|---|---|
+| Hardware | HW managers | CM team |
+| Software | SW managers | CM team |
+| Network | HW **and** SW managers | CM team |
+
+The HW or SW manager updates the CMDB, then sets **CMDB updated** to **Yes** (**2**), either on the request or with the **✔ I've updated the CMDB** link in the email. The History records who did it and when.
+
+Then you:
+
+1. check the **Implementation notes** (**3**), the dates and the details,
+2. check **CMDB updated** is **Yes**. If it isn't, chase the HW or SW manager, or set it yourself once you've confirmed the CMDB is updated,
+3. click **Move to PIR →** (**4**). The CM team gets *CR-… has been implemented and is ready for PIR*.
+
+Move is blocked until both are done: *Add implementation notes before moving on*, or *Confirm the CMDB has been updated (set CMDB updated to Yes) before moving on*.
+
+> You can move a request on without the implementer clicking Completed, as long as there are implementation notes and CMDB updated is Yes. Completed is the implementer's signal to you, and the trigger for the tasker.
 
 ### Stage 6 — PIR
-1. Confirm with the implementer and requester that the change worked.
-2. Set the **PIR outcome**: *Successful*, *Successful with issues*, *Failed* or *Rolled back*.
-3. Write **PIR notes**: lessons learned, follow-up actions.
-4. Click **Move to Close →**.
 
-You'll see *Choose a PIR outcome before closing* if the outcome is empty.
+![A request at PIR](docs/user-guides/img/cm-10-pir.png)
+
+1. Confirm with the implementer and requester that the change worked.
+2. Set the **PIR outcome** (**1**):
+
+   | Outcome | Means |
+   |---|---|
+   | **Successful** | Met its objectives with no significant issues |
+   | **Successful with issues** | Met its objectives, but issues need follow-up |
+   | **Failed** | Didn't meet its objectives |
+   | **Rolled back** | The Rollback Plan was run and the baseline restored |
+
+3. Write **PIR notes** (**2**): lessons learned and follow-up actions.
+4. Click **Move to Close →** (**3**). You'll see *Choose a PIR outcome before closing* if the outcome is empty.
+
+**A formal PIR is required** (SOP 9.3), held within 48 hours of the request reaching PIR, for:
+
+- every **Emergency** change,
+- any Normal change that **Failed** or was **Rolled back**,
+- any Normal change with **Impact 1 - Critical or 2 - High**,
+- any change that caused or contributed to a major incident.
+
+Record the summary, root cause, response and lessons learned in the PIR notes before you close it, and add lessons to the Service Improvement Plan (SIP) where they apply.
 
 ### Stage 7 — Close
+
+![A closed request](docs/user-guides/img/cm-11-closed.png)
+
 - The request is now read-only, and **Closed date** is set.
-- The requester (CC CM) gets *… is closed*.
-- Within a few minutes, the **archive flow** files a PDF record and the attachments in the Change Archive library (section 10).
-
-### Emergency changes
-Same as Normal, but **without the TRB**: Requested → CAB → Change Authority → Implementation → PIR → Close. Expect to move them quickly. If the new-request flow was set up to flag emergencies, their email arrives marked **High importance**.
-
-### Standard changes
-Routine, pre-approved changes: **Requested → Implementation → Close**.
-- There's no TRB, CAB, Authority or PIR, and those fields and tabs don't appear.
-- From Requested, **Move** goes straight to Implementation.
-- Once the implementer has clicked Completed, **Move** goes straight to **Close**.
-- Check the change type is really *Standard* while it's in Requested. If it isn't, correct it before you move it.
+- The requester (CC CM) gets *CR-… is closed*.
+- Within a few minutes, the **archive flow** files a PDF record and the attachments in the Change Archive library (section 12). **📁 Open archive** (**1**) appears the next time the request is opened.
+- The **History** (**2**) keeps the full record.
 
 ---
 
-## 7. Sending back, rejecting and commenting
+## 7. Emergency changes
+
+Emergency changes skip the TRB, CAB and Change Authority. The **Emergency CAB** decides instead: **Requested → ECAB → Implementation → PIR → Close**.
+
+![An Emergency change at the ECAB](docs/user-guides/img/cm-07-ecab.png)
+
+1. **The requester submits it as Emergency** and should contact you straight away.
+2. **Check it meets the Emergency criteria:** delay would cause or prolong an interruption or drop in service. If it doesn't, change the type to **Normal** while it's in *Requested*.
+3. **Click Move to Emergency CAB →.** The progress tracker shows the Emergency route (**1**). The ECAB column appears on the board, and the CAB members get *CR-… needs EMERGENCY CAB review*, marked **High importance**.
+4. **Convene the ECAB straight away**, in person or virtually: CAB members, the ISSM and the A6 leadership approver for the program.
+5. **A CAB member records the ECAB decision** (**2**) and notes, or rejects it.
+6. **You pick the ECAB approver** (**3**).
+7. **Click Move to Implementation →** (**4**). Stay in touch with the implementer until it's done.
+8. Implementation, the CMDB check and PIR work as for Normal changes. **Every Emergency change gets a formal PIR.**
+9. After closing, list it for information on the next Change Authority agenda and minutes.
+
+**If the ECAB decides it isn't an emergency** but it's still needed: **Send back** to *Requested* with a comment, change the type to **Normal**, save, and it follows the Normal route.
+
+---
+
+## 8. Standard changes
+
+Routine, pre-approved changes: **Requested → Implementation → Close**.
+
+- **Check it matches an approved Standard change model** while it's in *Requested*. The requester should name the model in the description. If it doesn't match, change the type to **Normal** before you move it.
+- There's no TRB, CAB, Authority or PIR, and their fields and tabs don't appear.
+- From *Requested*, **Move** goes straight to **Implementation**.
+- Once the implementer has clicked Completed and **CMDB updated** is Yes, **Move** goes straight to **Close**.
+- List completed Standard changes for information on the next Change Authority agenda and in the weekly report.
+
+---
+
+## 9. Sending back, rejecting and commenting
 
 ### Send back (CM)
-Returns a request to the **previous stage on its route**, for example from CAB back to the TRB, or from Implementation back to the Change Authority.
-- **A comment is required.** It goes into the History and the email.
-- If the request goes back to **Requested**, the requester gets *… was sent back to you*.
-- Sending back from Implementation also clears **✔ Complete**, so the implementer can mark it complete again.
 
-| Sent back from | Goes to (Normal) | Goes to (Emergency) | Goes to (Standard) |
+![Sending a request back](docs/user-guides/img/cm-06-sendback.png)
+
+1. Type why in the comment box (**1**). **A comment is required.** It goes into the History and the email.
+2. Click **← Send back** (**2**). The request returns to the **previous stage on its route**:
+
+| Sent back from | Normal | Emergency | Standard |
 |---|---|---|---|
 | TRB | Requested | — | — |
-| CAB | TRB | Requested | — |
-| Change Authority | CAB | CAB | — |
-| Implementation | Change Authority | Change Authority | Requested |
+| ECAB | — | Requested | — |
+| CAB | TRB | — | — |
+| Change Authority | CAB | — | — |
+| Implementation | Change Authority | ECAB | Requested |
 | PIR | Implementation | Implementation | — |
 
-### Reject (TRB, CAB or Authority)
+- If it goes back to **Requested**, the requester gets *CR-… was sent back to you*.
+- Sending back from Implementation also clears **✔ Complete**, so the implementer can mark it complete again.
+- **Send it back when the scope, CIs or schedule change after approval.** Approval covers only what's in the CR, so it has to be reviewed again.
+
+### Reject (TRB, ECAB, CAB or Authority)
+
 - Only the board whose stage it is can reject, with a **required comment**.
 - The request goes straight to **Close**, with PIR outcome *Rejected*.
 - The comment is added under that board's notes as *REJECTED: …*, without replacing what was there.
-- The requester (CC CM) gets *… was rejected*.
-- Rejected changes are archived like any other closed change.
+- The requester (CC CM) gets *CR-… was rejected*.
+- Rejected changes are archived like any other closed change. If the change is still needed, the requester submits a new request.
 
 ### Needs changes (TRB)
+
 - Sends a request at the TRB back to **Requested**, with a **required comment**.
 - Sets the TRB decision to *Needs changes* and adds *NEEDS CHANGES: …* to the TRB notes.
-- The requester gets *… needs changes before TRB review*.
+- The requester gets *CR-… needs changes before TRB review*. Once they've fixed it, move it to the TRB again.
 
 ### Add comment (everyone)
+
 Adds a note to the History without changing anything else. It doesn't send an email, so contact people directly if they need to act on it.
+
+### Wrong stage or wrong type
+
+- **Wrong stage:** use **Send back** or **Move**, with a comment explaining why. Never change the stage in SharePoint: that skips the History, the rules and the emails.
+- **Wrong change type:** correct it while the request is in *Requested*, then save. Its route changes to match.
 
 ---
 
-## 8. Emails
+## 10. Emails
 
-All emails come from the flows, about 1–5 minutes after the action. Each one has a link that opens the request.
+All emails come from the flows, about 1 to 5 minutes after the action. Each one has a link that opens the request. Saves and comments don't send emails.
 
 | When | Who gets it | Subject starts with |
 |---|---|---|
 | A request is submitted | CM team; SW managers (Software) or HW managers (Hardware) | *New change request CR-…* |
 | Moved to TRB | TRB members | *CR-… is ready for TRB review* |
+| Moved to ECAB | CAB members, **high importance** | *CR-… needs EMERGENCY CAB review* |
 | Moved to CAB | CAB members | *CR-… is ready for CAB review* |
 | Moved to Change Authority | Change Authorities | *CR-… is awaiting Change Authority approval* |
 | Moved to Implementation | Requester, CC CM | *CR-… is approved for implementation* |
 | Implementer clicks Completed | CM team | *CR-… has been completed by the implementer* |
+| Implementer clicks Completed | HW and/or SW managers, CC CM | *CMDB update required: CR-…* |
 | Moved to PIR | CM team | *CR-… has been implemented and is ready for PIR* |
 | Sent back to Requested | Requester | *CR-… was sent back to you* |
 | TRB clicks Needs changes | Requester | *CR-… needs changes before TRB review* |
 | Closed | Requester, CC CM | *CR-… is closed* |
 | Rejected | Requester, CC CM | *CR-… was rejected* |
 
-Comments and saves don't send emails.
-
 **"Requester"** means both the person in *Requested by* and the person who submitted it.
 
 ---
 
-## 9. The Schedule
+## 11. The Schedule
 
 Click **Schedule** on the board to open a month calendar of planned changes (the Forward Schedule of Change).
 
-- **‹ ›** move between months, and **Today** jumps back to now.
-- Each change shows as a **chip** on every day it runs, with its **CR number and A6 program**. Hover over a chip to see its title.
-- **The chip's colour is the request's stage**, the same colours as the board.
-- **A red outline** marks a possible clash: another change at the **same location** or for the **same A6 program**, at overlapping times.
-- **Click a day** to list its changes on the right, with times, title, program, location, stage, and outage and clash warnings.
+![The Forward Schedule of Change](docs/user-guides/img/12-schedule.png)
+
+- **‹ ›** move between months (**1**), and **Today** jumps back to now.
+- Each change shows as a **chip** on every day it runs, with its **CR number and A6 program**. Hover over a chip to see its title. **The chip's colour is the request's stage**, the same colours as the board.
+- **A red outline** (**2**) marks a possible clash: another change at the **same location** or for the **same A6 program**, at overlapping times.
+- **Click a day** to list its changes on the right (**3**), with times, title, program, location, stage, and outage and clash warnings.
 - **Click a change** (a chip or a row in the day list) to open it. **← Schedule** brings you back.
 
 Rejected changes aren't shown. Only requests with a **planned start** appear, so planned dates matter.
 
-**Use it in Requested** to check a new request's dates before you move it on, and **before CAB** to spot clashes the board should discuss.
+**Use it in Requested** to check a new request's dates before you move it on, and **before each CAB** to spot clashes the board should discuss.
 
 ---
 
-## 10. The change archive
+## 12. The change archive
 
 When a request closes (including rejections), a flow files a permanent record in the **Change Archive** library on the SharePoint site:
 
 ```
-Change Archive › A6 program › year › month › CR-2026-014 - Title
-                                              ├── CR-2026-014 - Change record.pdf
+Change Archive › A6 program › year › month › CR-2026-015 - Title
+                                              ├── CR-2026-015 - Change record.pdf
                                               └── every attachment
 ```
 
 - **The PDF** has every field, grouped by stage, every stage's notes, and the full History at the end. Rejected changes say **Rejected** at the top.
 - **Year and month** are the month the change **closed**.
-- **Open archive:** a closed request shows **📁 Open archive** on its request screen, which opens the folder. It appears a minute or two after closing, the next time the request is opened.
+- **📁 Open archive** on a closed request opens the folder. It appears a minute or two after closing, the next time the request is opened.
 - **The library is read-only** for most people, so the records can't be changed or deleted by accident.
 
 Changes closed before the archive existed can be archived one at a time: in the **Change Requests** list, select the closed request, then **Automate › Change Request – Archive (run manually)**.
 
 ---
 
-## 11. Looking after the portal
+## 13. Your daily routine and looking after the portal
 
-### Daily
-- **Requested column:** check and move new requests on.
-- **✔ Complete cards** in Implementation: review and move to PIR (or to Close, for Standard).
-- **PIR column:** record outcomes and close.
-- **Stuck requests:** a request waiting a long time at a board stage may need a nudge. Use **Add comment** for the record, and contact the board directly.
+### Every working day (SOP 11.6)
+
+| Check | Do |
+|---|---|
+| **Requested** column | Check new requests and move them on |
+| **ECAB** column | Make sure any Emergency change is being acted on |
+| **✔ Complete** cards in Implementation | Check the notes and dates, chase **CMDB updated** if it isn't Yes yet, then move on (to PIR, or to Close for Standard) |
+| **PIR** column | Record outcomes, hold any required formal PIRs, and close |
+| **Waiting requests** | Follow up on anything sitting at a board stage. Record the follow-up with **Add comment**, and contact the board directly |
+
+### Meetings and reports (SOP 8.4)
+
+| Product | When |
+|---|---|
+| CAB and Change Authority **agendas** | At least two working days before the meeting, listing every CR at that stage |
+| CAB and Change Authority **minutes** | Within one working day of the meeting, recording each decision |
+| **Weekly report** | Change Authority approved changes for the week |
+
+Emergency and Standard changes are listed on the Change Authority agenda and minutes for information.
 
 ### People and roles
-Who's on the CM team, TRB, CAB and Change Authority is set in the app (**App › Formulas**: `CMTeam`, `TRBMembers`, `CABMembers`, `ChangeAuthorities`), and the email recipients are set in the flows. When someone joins or leaves:
+
+Who's on the CM team, TRB, CAB, Change Authority and the HW and SW manager lists is set in the app (**App › Formulas**: `CMTeam`, `TRBMembers`, `CABMembers`, `ChangeAuthorities`, `HWManagers`, `SWManagers`), and the email recipients are set in the flows. When someone joins or leaves:
+
 1. Update the list in App.Formulas, using their sign-in email in **lower case**, then **Save** and **Publish** the app.
 2. Update the matching email variable in the flows.
 3. Make sure they have access to the SharePoint site.
 
 ### Programs and choices
-The A6 program list and the choice lists also live in **App › Formulas**. Changing a choice also means changing the same choice in the SharePoint column.
+
+The A6 program list and the choice lists also live in **App › Formulas**. Changing a choice also means changing the same choice in the SharePoint column. Requesters can pick **Other** and type a program that isn't listed. If a typed program keeps coming up, add it to the list.
+
+### Records
+
+- **Never edit the Change Requests or History lists directly in SharePoint.** It skips the rules, the History and the emails (SOP 11.1).
+- **Don't delete requests or History rows,** except test requests made while testing the portal.
+- **Changes to the portal itself** (routes, rules, roles, fields, flows) are submitted as CRs, built and tested on the test site first.
 
 ### Common questions
 
@@ -407,9 +514,13 @@ The A6 program list and the choice lists also live in **App › Formulas**. Chan
 | A board member can't change their decision | Their email in App.Formulas must exactly match the account they sign in with (e.g. `@us.af.mil` vs `@af.mil`), in lower case |
 | A requester can't see their request | It's matched on the submitter's and the requester's email. Check *Requested by* on the request |
 | **Move** says the decision must be Approved | The board member hasn't saved *Approved* yet. Ask them to save it, or check the decision field |
+| **Move** asks for an approver | Pick the CAB, ECAB or Authority approver on the form, then click Move again |
+| **Move** asks for CMDB updated | The HW or SW manager hasn't confirmed the CMDB update. Chase them, or set it yourself once you've confirmed it |
 | **Move** isn't there | You're not in `CMTeam`, or the request is closed |
+| An HW or SW manager can't set CMDB updated | Their email isn't in `HWManagers` or `SWManagers` exactly, or the request isn't in Implementation |
 | Someone didn't get an email | Check junk mail, then the flow's **Run history** in Power Automate. Emails can take up to 5 minutes |
-| A request is at the wrong stage | Use **Send back** (or Move) with a comment explaining why. Don't change the stage directly in SharePoint, because that skips the History and the emails |
+| The ECAB column doesn't show | It only shows while an Emergency change is at the ECAB. Click **⟳ Refresh** |
+| A request is at the wrong stage | Use **Send back** (or Move) with a comment explaining why |
 | A request was submitted with the wrong change type | Correct it while it's in *Requested*, then save. Its route changes to match |
 | Open archive doesn't show | Wait a few minutes after closing, then reopen the request. If it still doesn't show, check the archive flow's Run history |
 
@@ -417,44 +528,34 @@ For anything else, see the troubleshooting table in the [build guide](Change-Req
 
 ---
 
-## 12. Quick reference
+## 14. Quick reference
 
 ### Your checklist, stage by stage (Normal)
 
 | Stage | You do | Then click |
 |---|---|---|
-| Requested | Check completeness, change type, rollback plan, dates and Schedule. Fix or ask | **Move to Technical Review Board →** |
+| Requested | Check completeness, change type, details, Rollback Plan, dates and Schedule. Fix or ask | **Move to Technical Review Board →** |
 | TRB | Wait for *Approved* (or Needs changes / Rejected) | **Move to Change Advisory Board →** |
-| CAB | Wait for *Approved* | **Move to Change Authority →** |
-| Change Authority | Wait for *Approved* | **Move to Implementation →** |
-| Implementation | Wait for **✔ Complete**; check notes and dates | **Move to PIR →** |
-| PIR | Confirm the result; set the PIR outcome and notes | **Move to Close →** |
+| CAB | Wait for *Approved*. Pick the **CAB approver** | **Move to Change Authority →** |
+| Change Authority | Wait for *Approved*. Pick the **Authority approver** | **Move to Implementation →** |
+| Implementation | Wait for **✔ Complete**. Check notes, dates and **CMDB updated** | **Move to PIR →** |
+| PIR | Confirm the result, hold a formal PIR if required, set the outcome and notes | **Move to Close →** |
 | Close | Check the archive was filed | — |
+
+**Emergency:** Requested → **ECAB** (wait for *Approved*, pick the **ECAB approver**) → Implementation → PIR (formal PIR) → Close.
+
+**Standard:** Requested → Implementation → Close.
 
 ### Messages you might see
 
 | Message | Meaning |
 |---|---|
-| *The TRB / CAB / Change Authority decision must be Approved before this change can move on* | The board hasn't approved yet |
+| *The TRB / ECAB / CAB / Change Authority decision must be Approved before this change can move on* | The board hasn't approved yet |
+| *Pick the CAB / ECAB approver before this change can move on* | Pick who approved it at the CAB or ECAB |
+| *Pick the Authority approver before this change can move on* | Pick who approved it at the Change Authority |
 | *Add implementation notes before moving on* | Implementation notes are empty |
+| *Confirm the CMDB has been updated (set CMDB updated to Yes) before moving on* | CMDB updated is still No |
 | *Choose a PIR outcome before closing* | The PIR outcome is empty |
 | *Add a comment explaining why it's being sent back* | Send back needs a comment |
 | *Add a comment explaining the rejection* | Reject needs a comment |
 | *Couldn't save: …* | Something in the form stopped the save. Read the rest of the message, or check for a red-starred field |
-
----
-
-## 13. Coming with the next update
-
-These changes are in [DetailScreen-Fixes.md](DetailScreen-Fixes.md) and will be folded into this guide once they're built:
-
-| Update | What changes for you |
-|---|---|
-| **Change type help** | Hovering over *Change type ⓘ* on New Request explains Standard, Normal and Emergency |
-| **"Other" A6 program** | Requesters can pick **Other** and type a program name. It shows as *Other* plus the name on the request |
-| **Several assignees** | Implementation can have more than one assignee |
-| **Emergency CAB (ECAB)** | Emergency changes go **Requested → Emergency CAB → Implementation → PIR → Close**. The CAB members record the **ECAB decision**, and the board gets an **ECAB** column |
-| **History of every change** | When anyone saves a change to a field (e.g. you correct the priority in Requested), the History shows *✎ Changes: Priority: 3 - Moderate → 2 - High* |
-| **Software and hardware details** | Software requests record the software name and versions; hardware requests record make, model and serial numbers |
-| **CMDB tasker** | When the implementer clicks **Completed**, the HW or SW managers are emailed to update the CMDB. **CMDB updated** must then be ticked (by CM or an HW or SW manager) during Implementation before any change can move on |
-| **CAB and Authority approvers** | You record **who approved** at the CAB (or ECAB) and at Change Authority in a people picker, while the request is at that stage. It must be filled in before the change can move on, and stays on the request read-only afterwards |

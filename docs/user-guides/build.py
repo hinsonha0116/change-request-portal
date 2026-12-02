@@ -1,13 +1,16 @@
-"""Builds the pictures and the PDF for User-Guide-Submitter.md.
+"""Builds the pictures and the PDFs for User-Guide-Submitter.md and User-Guide-Change-Manager.md.
 
 The pictures are HTML mock-ups of the Power Apps screens, laid out from the build
 guide (positions, colours, labels) and the pending updates in DetailScreen-Fixes.md
 (change-type help, "Other" program, software/hardware fields, ECAB). Microsoft Edge
 renders each one to a PNG.
 
-    python docs/submitter-guide/build.py          # pictures only
-    python docs/submitter-guide/build.py --pdf    # pictures and User-Guide-Submitter.pdf
-                                                  # (--pdf needs: pip install markdown)
+    python docs/user-guides/build.py              # all pictures
+    python docs/user-guides/build.py cm-01-board  # just the pictures named
+    python docs/user-guides/build.py --pdf        # pictures, then both PDFs (needs: pip install markdown)
+
+Pictures for the Change Manager's guide start with "cm-". The submitter's guide uses the rest,
+and the CM guide reuses some of them.
 """
 import html
 import os
@@ -88,6 +91,11 @@ body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; c
 .notify { position: absolute; left: 0; top: 0; right: 0; height: 44px; z-index: 30; color: #fff; font-size: 14px; line-height: 44px; padding-left: 52px; }
 .notify.err { background: #A80000; }
 .notify.ok { background: #107C10; }
+.notify.warn { background: #FFF4CE; color: #1F2937; }
+.notify.warn .ic { border-color: #1F2937; }
+.btog { position: absolute; top: 15px; height: 40px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.btog .pill { width: 44px; height: 22px; border-radius: 11px; background: #C8C8C8; position: relative; }
+.btog .pill i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
 .notify .ic { position: absolute; left: 18px; top: 12px; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; line-height: 16px; text-align: center; font-size: 12px; font-weight: 700; }
 .notify .x { position: absolute; right: 22px; top: 0; font-size: 18px; }
 
@@ -102,7 +110,7 @@ body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; c
 .col .h { height: 44px; line-height: 44px; color: #fff; font-weight: 600; font-size: 12px; padding-left: 10px; white-space: nowrap; overflow: hidden; }
 .bcard { position: relative; background: #fff; border: 1px solid rgba(0,0,0,.15); margin: 8px 4px 0; height: 116px; padding: 4px 6px 0 12px; }
 .bcard .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
-.bcard .id { font-size: 11px; font-weight: 600; color: rgba(0,0,0,.55); height: 18px; }
+.bcard .id { font-size: 11px; font-weight: 600; color: rgba(0,0,0,.55); height: 18px; white-space: nowrap; overflow: hidden; }
 .bcard .t { font-size: 13px; font-weight: 600; height: 36px; line-height: 17px; overflow: hidden; }
 .bcard .m { font-size: 11px; height: 18px; white-space: nowrap; overflow: hidden; }
 .bcard .o { font-size: 11px; height: 18px; color: rgba(0,0,0,.55); white-space: nowrap; overflow: hidden; }
@@ -309,28 +317,31 @@ def strip(body, height, top_pad=12):
 
 # ---------------------------------------------------------------- the board
 def bcard(cr, title, prio, cat, ctype, risk, impact, owner, prog, when, hl=False, complete=False):
-    idtxt = esc(cr) + ('<span style="color:#16A34A">&nbsp;&nbsp; &#10004; Complete</span>' if complete else "")
+    idtxt = esc(cr) + ('<span style="color:#16A34A">&nbsp; &#10004; Complete</span>' if complete else "")
     return (f'<div class="bcard {"hl" if hl else ""}"><div class="stripe" style="background:{PRIORITY[prio]}"></div>'
             f'<div class="id">{idtxt}</div><div class="t">{esc(title)}</div>'
             f'<div class="m">{prio} · {cat} · {ctype}</div><div class="m">Risk {risk} · Impact {impact}</div>'
             f'<div class="o">{esc(owner)} · {prog} · {when}</div></div>')
 
 
-def board(cards_by_stage, calls=None, note="", hl_new=False, show_ecab=False, search_text=""):
+def board(cards_by_stage, calls=None, note="", hl_new=False, show_ecab=False, search_text="", toggle=False, col_badges=None):
     c = calls or {}
     stages = [s for s in STAGES if s[1] != "ECAB" or show_ecab]
     cols = ""
     for i, (name, short, colour, _) in enumerate(stages, 1):
         cards = cards_by_stage.get(short, [])
         label = {"Technical Review Board": "TRB", "Change Advisory Board": "CAB", "Emergency CAB": "ECAB"}.get(name, name)
+        n = (col_badges or {}).get(short)
+        cb = f'<span class="badge" style="right:6px;top:8px">{n}</span>' if n else ""
         cols += (f'<div class="col"><div class="h" style="background:{colour}">{i}. {label} ({len(cards)})</div>'
-                 f'{"".join(cards)}</div>')
+                 f'{"".join(cards)}{cb}</div>')
     search = (f'<span style="color:#1F2937">{esc(search_text)}</span>' if search_text else "Search title or CR…")
     head = (f'<div class="bhead"><div class="app-title">Change Request Portal</div>'
             f'<div class="search" style="left:310px;width:190px">{search}</div>{badge(c.get("search"), 486, 2)}'
             f'<div class="bdd" style="left:510px;width:130px">All categories<span class="chev">&#9660;</span></div>'
             f'<div class="bdd" style="left:650px;width:140px">All types<span class="chev">&#9660;</span></div>{badge(c.get("filters"), 776, 2)}'
-            f'<div style="position:absolute;left:960px;top:20px;width:30px;height:30px;font-size:24px;line-height:30px;color:#374151;text-align:center">&#10227;</div>{badge(c.get("refresh"), 976, 2)}'
+            + (f'<div class="btog" style="left:800px;width:150px"><div class="pill"><i></i></div>All requests</div>{badge(c.get("toggle"), 920, 2)}' if toggle else "")
+            + f'<div style="position:absolute;left:960px;top:20px;width:30px;height:30px;font-size:24px;line-height:30px;color:#374151;text-align:center">&#10227;</div>{badge(c.get("refresh"), 976, 2)}'
             f'<div class="btn white" style="left:1000px;top:15px;width:120px;height:40px;line-height:38px">Schedule</div>{badge(c.get("schedule"), 1106, 2)}'
             f'<div class="btn solid bold {"hl" if hl_new else ""}" style="left:1130px;top:13px;width:216px;height:44px;line-height:42px">+ Request a New Change</div>{badge(c.get("new"), 1332, 0)}'
             f'</div>')
@@ -356,7 +367,7 @@ def vrow(label, value):
 
 
 def detail(cr, title, route, stage, form_html, tabs, active_tab, editable_tab, note_text, history,
-           buttons, calls=None, comment_hint="Comment for the history log", notify_html=""):
+           buttons, calls=None, comment_hint="Comment for the history log", notify_html="", scroll=0, archive=False):
     c = calls or {}
     tabhtml = "".join(
         f'<div class="tab {"on" if t == active_tab else ""} {"b" if t == editable_tab else ""}">{t}</div>' for t in tabs)
@@ -367,10 +378,11 @@ def detail(cr, title, route, stage, form_html, tabs, active_tab, editable_tab, n
         btns += badge(b.get("n"), b["x"] + b["w"] - 6, 6)
     body = (f'<div class="screen">'
             f'<div class="banner"><div class="btn white" style="left:16px;top:12px;width:110px">&#8592; Board</div>'
-            f'<div class="title">{esc(cr)} — {esc(title)}</div>'
-            f'<div class="btn white {"hl" if c.get("hl_save") else ""}" style="left:1206px;top:12px;width:140px">Save changes</div>{badge(c.get("save"), 1332, 0)}</div>'
+            f'<div class="title" style="max-width:{880 if archive else 1050}px;overflow:hidden">{esc(cr)} — {esc(title)}</div>'
+            + (f'<div class="btn white {"hl" if c.get("hl_archive") else ""}" style="left:1046px;top:12px;width:150px">&#128193; Open archive</div>{badge(c.get("archive"), 1182, 0)}' if archive else "")
+            + f'<div class="btn white {"hl" if c.get("hl_save") else ""}" style="left:1206px;top:12px;width:140px">Save changes</div>{badge(c.get("save"), 1332, 0)}</div>'
             f'{progress(route, stage, c.get("progress"))}'
-            f'<div class="dform"><div class="grid">{form_html}</div></div>{badge(c.get("form"), 872, 140)}'
+            f'<div class="dform"><div class="grid" style="margin-top:-{scroll}px">{form_html}</div></div>{badge(c.get("form"), 872, 140)}'
             f'<div class="tabs">{tabhtml}</div>{badge(c.get("notes"), 1330, 146)}'
             f'<div class="note {"" if active_tab == editable_tab else "ro"}">{note_text}</div>'
             f'<div class="hist-h">History</div>{badge(c.get("history"), 990, 378)}<div class="hist">{hist}</div>'
@@ -603,6 +615,209 @@ def pictures():
          {"x": 378, "w": 110, "text": "Add comment"}],
         calls={"notes": 2}), (1366, 768)
 
+    yield from cm_pictures()
+
+
+# ---------------------------------------------------------------- Change Manager's guide
+SB = {"x": 20, "w": 110, "text": "&#8592; Send back"}
+REJ = {"x": 136, "w": 110, "text": "Reject", "style": "background:#B22222;color:#fff;border-color:#B22222"}
+NC = {"x": 252, "w": 120, "text": "Needs changes", "style": "color:#B45309;border-color:#B45309"}
+AC = {"x": 378, "w": 110, "text": "Add comment"}
+
+
+def move(text, n=None, hl=False):
+    return {"x": 1015, "w": 331, "text": text, "style": "background:#1E3A6B;color:#fff", "n": n, "cls": "hl" if hl else ""}
+
+
+def with_n(btn, n, hl=False):
+    return dict(btn, n=n, cls="hl" if hl else btn.get("cls", ""))
+
+
+def sect(text):
+    return f'<div class="sect">{esc(text)}</div>'
+
+
+def wide(label, control, n=None, required=False):
+    """A card two columns wide, like the approver cards next to their decision."""
+    return f'<div class="card" style="grid-column: span 2">{lbl(label, required, n)}{control}</div>'
+
+
+def wide_ro(label, value):
+    return f'<div class="card" style="grid-column: span 2">{lbl(label)}<div class="ctl view">{value}</div></div>'
+
+
+def trb_ro():
+    return (sect("Technical Review Board") + vrow("TRB decision", "Approved") + vrow("Rollback plan reviewed", "Yes") +
+            vrow("Tested", "Yes") + vrow("Security / STIG reviewed", "Yes"))
+
+
+def cab_ro():
+    return sect("Change Advisory Board") + vrow("CAB decision", "Approved") + wide_ro("CAB approver", "Col. Erin Strand")
+
+
+def auth_ro():
+    return (sect("Change Authority") + vrow("Authority decision", "Approved") +
+            wide_ro("Authority approver", "Mr. Thomas Albrecht"))
+
+
+def details_readonly_hw():
+    rows = [
+        ("A6 program", "SNCS"), ("Requested by", "Rhys Okafor"), ("DSN", "314-480-5521"),
+        ("Category", "Hardware"), ("Change type", "Emergency"), ("Priority", "1 - Critical"),
+        ("Risk", "2 - High"), ("Impact", "1 - Critical"), ("Outage expected?", "Yes · 1 hour"),
+        ("Planned start", "02 Dec 2026 20:00"), ("Planned end", "02 Dec 2026 21:00"), ("Location", "Ramstein AB, Bldg 2401"),
+        ("Make", "Cisco"), ("Model", "Catalyst 9500-48Y4C"), ("Serial number(s)", "FCW2412L0AB"),
+    ]
+    out = "".join(vrow(a, b) for a, b in rows)
+    out += wide_ro("New serial number(s)", "FCW2533G1XZ") + vrow("Affected systems", "SNCS core, enclave B users")
+    return out
+
+
+CR_N = ("CR-2026-015", "Upgrade VDI client to Horizon 2406")
+CR_E = ("CR-2026-016", "Replace failed SNCS core switch")
+H_CREATED = ("Created", "Submitted in the app by Keegan Bowman", "Keegan Bowman · 01 Dec 2026 09:14")
+H_TO_TRB = ("Requested → Technical Review Board", "Complete. Dates checked on the schedule.", "Maria Lindqvist · 02 Dec 2026 08:40")
+H_TO_CAB = ("Technical Review Board → Change Advisory Board", "TRB approved.", "Maria Lindqvist · 08 Dec 2026 10:05")
+H_TO_AUTH = ("Change Advisory Board → Change Authority", "CAB approved 10 Dec.", "Maria Lindqvist · 10 Dec 2026 11:12")
+H_TO_IMPL = ("Change Authority → Implementation", "Approved at the Change Authority 11 Dec.", "Maria Lindqvist · 11 Dec 2026 15:30")
+TABS_N = ["Description", "TRB", "CAB", "Authority", "Implement", "PIR"]
+
+
+def tasker_email():
+    rows = [("CR number", "CR-2026-015"), ("A6 program", "VDI"), ("Category / type", "Software / Normal"),
+            ("Software", "VMware Horizon Client"), ("Current version", "2312"), ("New version", "2406"),
+            ("Affected systems", "VDI connection servers, 1,200 VDI desktops"), ("Location", "Ramstein AB, Bldg 2105"),
+            ("Implemented by", "Keegan Bowman"), ("Implemented", "15 Dec 2026 18:05 → 15 Dec 2026 21:10")]
+    tr = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td></tr>" for a, b in rows)
+    body = ('<div class="screen" style="height:720px"><div class="mail"><div class="win" style="padding:20px 34px">'
+            '<div class="subj">CMDB update required: CR-2026-015 – Upgrade VDI client to Horizon 2406</div>'
+            '<div class="from"><div class="av">CM</div><div><b>Change Management</b><br><span style="color:#6B7280;font-size:12.5px">'
+            'To: SW managers &nbsp;·&nbsp; Cc: CM team</span></div></div>'
+            '<p style="font-size:14px;margin:0 0 8px">Change <b>CR-2026-015 – Upgrade VDI client to Horizon 2406</b> has been implemented. '
+            'Please update the CMDB to reflect it <b>within 5 working days</b>.</p>'
+            f'<table>{tr}</table>'
+            '<p style="font-size:14px;margin:8px 0"><a href="#"><b>✔ I’ve updated the CMDB – mark it done</b></a>'
+            ' &nbsp;&nbsp;·&nbsp;&nbsp; <a href="#">Open CR-2026-015 in the Change Request Portal</a></p>'
+            '</div></div></div>')
+    return page(body, 1366, 720)
+
+
+def cm_pictures():
+    # The board, as the CM team sees it: everyone's requests, with the ECAB column showing.
+    cards = {
+        "Requested": [bcard("CR-2026-017", "Add Teams Rooms panel, Bldg 1201", "Low", "Hardware", "Normal", "Moderate", "Moderate",
+                            "Ana Ruiz", "Collaboration Services", "01 Dec 2026")],
+        "TRB": [bcard("CR-2026-015", "Upgrade VDI client to Horizon 2406", "Moderate", "Software", "Normal", "Moderate", "High",
+                      "Keegan Bowman", "VDI", "01 Dec 2026")],
+        "ECAB": [bcard("CR-2026-016", "Replace failed SNCS core switch", "Critical", "Hardware", "Emergency", "High", "Critical",
+                       "Rhys Okafor", "SNCS", "02 Dec 2026", hl=True)],
+        "CAB": [bcard("CR-2026-012", "VDI connection server patching", "High", "Software", "Normal", "Moderate", "High",
+                      "Keegan Bowman", "VDI", "24 Nov 2026")],
+        "Authority": [bcard("CR-2026-011", "Exchange CU15 upgrade", "Moderate", "Software", "Normal", "High", "High",
+                            "Lena Marsh", "UPNCS", "20 Nov 2026")],
+        "Implementation": [bcard("CR-2026-009", "SIPR printer firmware update", "Low", "Hardware", "Standard", "Moderate",
+                                 "Moderate", "Sam Petrov", "SNCS", "16 Nov 2026", hl=True, complete=True)],
+        "PIR": [bcard("CR-2026-007", "Firewall rule set cleanup", "High", "Network", "Normal", "High", "High",
+                      "Dee Carter", "ACBN", "09 Nov 2026")],
+        "Close": [bcard("CR-2026-004", "Replace VDI gateway certificates", "Moderate", "Hardware", "Standard", "Moderate",
+                        "Moderate", "Keegan Bowman", "VDI", "02 Nov 2026")],
+    }
+    yield "cm-01-board", board(cards, show_ecab=True, toggle=True, col_badges={"ECAB": 7, "Implementation": 8},
+                               calls={"search": 1, "filters": 2, "toggle": 3, "refresh": 4, "schedule": 5, "new": 6}), (1366, 768)
+
+    # Requested: the CM team can edit everything and moves it on.
+    hist = [("✎ Changes (Requested)", "Priority: 3 - Moderate → 2 - High", "Maria Lindqvist · 02 Dec 2026 08:36"), H_CREATED]
+    yield "cm-02-requested", detail(
+        *CR_N, "N", "Requested", details_requested().replace(dd("3 - Moderate"), dd("2 - High"), 1), ["Description"], "Description", "Description",
+        "Upgrade the Horizon Client on all VDI zero/thin clients from 2312 to 2406 to fix the display-freeze issue "
+        "and stay on a supported version. Pushed by SCCM in two waves:<br>1. Bldg 2105 pilot (40 clients)<br>2. Everyone else",
+        hist, [AC, move("Move to Technical Review Board &#8594;", 5, hl=True)],
+        calls={"form": 1, "save": 2, "notes": 3, "history": 4}), (1366, 768)
+
+    # TRB: decision and checklist, with every TRB and CM button showing.
+    trb_edit = (sect("Technical Review Board") + card("TRB decision", dd("Approved"), n=1) +
+                card("Rollback plan reviewed", toggle(True)) + card("Tested", toggle(True)) +
+                card("Security / STIG reviewed", toggle(True)))
+    yield "cm-03-trb", detail(
+        *CR_N, "N", "Technical Review Board", details_readonly(trb_edit), ["Description", "TRB"], "TRB", "TRB",
+        "Plan, testing and Rollback Plan v2 reviewed. SCCM package ID for 2312 confirmed for rollback. "
+        "STIG: no change to the VDI client baseline settings.",
+        [H_TO_TRB, H_CREATED],
+        [with_n(SB, 5), with_n(REJ, 3), with_n(NC, 4), AC, move("Move to Change Advisory Board &#8594;", 6)],
+        calls={"notes": 2}, scroll=220), (1366, 768)
+
+    # CAB: CAB member's decision, CM records the approver and moves it on.
+    cab_edit = sect("Change Advisory Board") + vrow("CAB decision", "Approved") + wide("CAB approver", picker("Col. Erin Strand"), n=2)
+    cab_form = details_readonly(trb_ro() + cab_edit).replace('<div class="lbl">CAB decision</div>',
+                                                             '<div class="lbl">CAB decision<span class="ib">1</span></div>')
+    yield "cm-04-cab", detail(
+        *CR_N, "N", "Change Advisory Board", cab_form, ["Description", "TRB", "CAB"], "CAB", "",
+        "Approved at the CAB 10 Dec. Deconflicted with CR-2026-012: that one now runs 14 Dec.",
+        [H_TO_CAB, H_TO_TRB, H_CREATED], [SB, AC, move("Move to Change Authority &#8594;", 3, hl=True)],
+        scroll=270), (1366, 768)
+
+    cab_empty = sect("Change Advisory Board") + vrow("CAB decision", "Approved") + wide("CAB approver", ti("", "Find people"))
+    yield "cm-05-gate", detail(
+        *CR_N, "N", "Change Advisory Board", details_readonly(trb_ro() + cab_empty), ["Description", "TRB", "CAB"], "CAB", "",
+        "Approved at the CAB 10 Dec.", [H_TO_CAB, H_TO_TRB, H_CREATED], [SB, AC, move("Move to Change Authority &#8594;")],
+        scroll=300, notify_html=notify("err", "Pick the CAB approver before this change can move on.")), (1366, 768)
+
+    # Send back with a comment.
+    yield "cm-06-sendback", detail(
+        *CR_N, "N", "Change Advisory Board", details_readonly(trb_ro() + cab_empty), ["Description", "TRB", "CAB"], "CAB", "",
+        "Deferred: the CAB wants the pilot results before approving.", [H_TO_CAB, H_TO_TRB, H_CREATED],
+        [with_n(SB, 2, hl=True), AC, move("Move to Change Authority &#8594;")], scroll=300,
+        calls={"comment": 1, "hl_comment": True},
+        comment_hint='<span style="color:#1F2937">Pilot results needed. Re-test with the TRB after the Bldg 2105 pilot.</span>'), (1366, 768)
+
+    # Emergency at the ECAB.
+    ecab = sect("Emergency CAB") + card("ECAB decision", dd("Approved"), n=2) + wide("ECAB approver", picker("Col. Erin Strand"), n=3)
+    yield "cm-07-ecab", detail(
+        *CR_E, "E", "Emergency CAB", details_readonly_hw() + ecab, ["Description", "ECAB"], "ECAB", "ECAB",
+        "ECAB by phone 02 Dec 18:40. Core switch 1 failed at 17:55; enclave B running on switch 2 with no redundancy. "
+        "Approved to swap with the spare tonight.",
+        [("Requested → Emergency CAB", "Emergency criteria met: loss of core redundancy.", "Maria Lindqvist · 02 Dec 2026 18:22"),
+         ("Created", "Submitted in the app by Rhys Okafor", "Rhys Okafor · 02 Dec 2026 18:10")],
+        [SB, REJ, AC, move("Move to Implementation &#8594;", 4)], calls={"progress": 1}, scroll=168), (1366, 768)
+
+    # Implementation: Completed clicked, CMDB updated, CM moves it to PIR.
+    impl = (sect("Implementation") + card("Assignee(s)", ti("Keegan Bowman", cls="view")) +
+            card("Actual start", ti("15 Dec 2026 18:05", cls="view")) + card("Actual end", ti("15 Dec 2026 21:10", cls="view")) +
+            card("CMDB updated", toggle(True), n=2))
+    hist_impl = [
+        ("✎ Changes (Implementation)", "CMDB updated: No → Yes (confirmed from the CMDB tasker email)", "Priya Nandakumar · 16 Dec 2026 09:12"),
+        ("✔ Implementation complete", "All 1,200 clients on 2406.", "Keegan Bowman · 15 Dec 2026 21:20"),
+        H_TO_IMPL, H_TO_AUTH,
+    ]
+    yield "cm-08-implementation", detail(
+        *CR_N, "N", "Implementation", details_readonly(trb_ro() + cab_ro() + auth_ro() + impl), TABS_N[:5], "Implement", "Implement",
+        "Wave 1 (Bldg 2105, 40 clients) 18:05–18:50, wave 2 19:00–21:10. 3 clients needed a reboot to pick up the "
+        "new version. No other issues. All 1,200 clients report 2406.", hist_impl,
+        [SB, AC, move("Move to PIR &#8594;", 4, hl=True)], calls={"history": 1, "notes": 3}, scroll=560), (1366, 768)
+
+    yield "cm-09-tasker-email", tasker_email(), (1366, 720)
+
+    # PIR: outcome and notes, then Close.
+    pir = (sect("Implementation") + vrow("Assignee(s)", "Keegan Bowman") + vrow("Actual start", "15 Dec 2026 18:05") +
+           vrow("Actual end", "15 Dec 2026 21:10") + sect("Post Implementation Review") +
+           card("PIR outcome", dd("Successful"), n=1) + card("CMDB updated", ti("Yes", cls="view")))
+    yield "cm-10-pir", detail(
+        *CR_N, "N", "PIR", details_readonly(trb_ro() + cab_ro() + auth_ro() + pir), TABS_N, "PIR", "PIR",
+        "Confirmed with Keegan Bowman and the VDI help desk 17 Dec: no display freezes reported since the upgrade. "
+        "Lesson: reboot after the push. Added to the SCCM deployment notes.",
+        [("Implementation → PIR", "CMDB updated, notes checked.", "Maria Lindqvist · 16 Dec 2026 10:02")] + hist_impl[:2],
+        [SB, AC, move("Move to Close &#8594;", 3, hl=True)], calls={"notes": 2}, scroll=600), (1366, 768)
+
+    # Closed, with the archive link.
+    closed = pir.replace(card("PIR outcome", dd("Successful"), n=1), vrow("PIR outcome", "Successful")) + sect("Close") + vrow("Closed date", "17 Dec 2026")
+    yield "cm-11-closed", detail(
+        *CR_N, "N", "Close", details_readonly(trb_ro() + cab_ro() + auth_ro() + closed), TABS_N, "PIR", "",
+        "Confirmed with Keegan Bowman and the VDI help desk 17 Dec: no display freezes reported since the upgrade. "
+        "Lesson: reboot after the push. Added to the SCCM deployment notes.",
+        [("PIR → Close", "Successful.", "Maria Lindqvist · 17 Dec 2026 14:45"),
+         ("Implementation → PIR", "CMDB updated, notes checked.", "Maria Lindqvist · 16 Dec 2026 10:02")] + hist_impl[:2],
+        [AC], calls={"archive": 1, "hl_archive": True, "history": 2}, scroll=600, archive=True), (1366, 768)
+
 
 def find_edge():
     for p in EDGE_PATHS:
@@ -611,11 +826,38 @@ def find_edge():
     sys.exit("Microsoft Edge not found.")
 
 
+def run_edge(edge, args, out, timeout=180):
+    """Runs headless Edge and waits for `out` to be written.
+
+    Newer Edge launchers return straight away and finish in the background, so the
+    exit code says nothing. Edge writes to a temporary file, which is moved into
+    place once it exists and has stopped growing.
+    """
+    import time
+    out = Path(out)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+        part = Path(work) / ("out" + out.suffix)
+        flag = "--screenshot" if out.suffix == ".png" else "--print-to-pdf"
+        subprocess.run([edge, "--headless=new", "--disable-gpu", "--no-first-run",
+                        f"--user-data-dir={Path(work) / 'profile'}", *args[:-1], f"{flag}={part}", args[-1]],
+                       capture_output=True, timeout=timeout)
+        deadline, last = time.time() + timeout, -1
+        while time.time() < deadline:
+            if part.exists():
+                size = part.stat().st_size
+                if size > 0 and size == last:
+                    break
+                last = size
+            time.sleep(0.5)
+        else:
+            sys.exit(f"Edge didn't write {out.name}. Close any Edge windows that may be stuck and try again.")
+        time.sleep(0.5)
+        os.replace(part, out)
+
+
 def shoot(edge, src, out, size):
-    with tempfile.TemporaryDirectory() as prof:
-        subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={prof}",
-                        "--force-device-scale-factor=2", f"--window-size={size[0]},{size[1]}",
-                        f"--screenshot={out}", src.as_uri()], check=True, capture_output=True, timeout=120)
+    run_edge(edge, ["--hide-scrollbars", "--force-device-scale-factor=2", f"--window-size={size[0]},{size[1]}",
+                    src.as_uri()], out, timeout=120)
 
 
 def build_pictures(only=None):
@@ -631,10 +873,10 @@ def build_pictures(only=None):
         print("Wrote", f"img/{name}.png")
 
 
-def build_pdf():
+def build_pdf(name):
     import markdown  # pip install markdown
-    md = (ROOT / "User-Guide-Submitter.md").read_text(encoding="utf-8").replace("- [ ] ", "- ☐ ")
-    body = markdown.markdown(md, extensions=["tables", "sane_lists", "attr_list"])
+    md = (ROOT / f"{name}.md").read_text(encoding="utf-8").replace("- [ ] ", "- ☐ ")
+    body = markdown.markdown(md, extensions=["tables", "sane_lists", "attr_list", "fenced_code"])
     style = """
     @page { size: Letter; margin: 0.6in 0.6in 0.7in; }
     body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1F2937; }
@@ -651,25 +893,25 @@ def build_pdf():
     blockquote { margin: 8pt 0; padding: 6pt 10pt; background: #FEF3C7; border-left: 4px solid #D97706; break-inside: avoid; }
     blockquote p { margin: 0; }
     code { font-family: Consolas, monospace; background: #F1F5F9; padding: 0 2pt; }
+    pre { background: #F1F5F9; padding: 6pt 8pt; font-size: 8.5pt; line-height: 1.35; break-inside: avoid; white-space: pre; }
+    pre code { padding: 0; background: none; }
     em.cap { color: #6B7280; }
     a { color: #1E3A6B; }
     li { margin: 2pt 0; }
     """
-    out_html = HERE / "User-Guide-Submitter.print.html"
+    out_html = HERE / f"{name}.print.html"
     out_html.write_text(f"<!doctype html><html><head><meta charset='utf-8'><style>{style}</style></head>"
                         f"<body>{body}</body></html>", encoding="utf-8")
-    pdf = ROOT / "User-Guide-Submitter.pdf"
+    pdf = ROOT / f"{name}.pdf"
     edge = find_edge()
-    with tempfile.TemporaryDirectory() as prof:
-        # Images are referenced relative to the repo root, so render from there.
-        tmp = ROOT / "_submitter_print.html"
-        tmp.write_text(out_html.read_text(encoding="utf-8"), encoding="utf-8")
-        try:
-            subprocess.run([edge, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--no-pdf-header-footer",
-                            f"--print-to-pdf={pdf}", tmp.as_uri()], check=True, capture_output=True, timeout=180)
-        finally:
-            tmp.unlink(missing_ok=True)
-            out_html.unlink(missing_ok=True)
+    # Images are referenced relative to the repo root, so render from there.
+    tmp = ROOT / f"_{name}_print.html"
+    tmp.write_text(out_html.read_text(encoding="utf-8"), encoding="utf-8")
+    try:
+        run_edge(edge, ["--no-pdf-header-footer", tmp.as_uri()], pdf)
+    finally:
+        tmp.unlink(missing_ok=True)
+        out_html.unlink(missing_ok=True)
     print("Wrote", pdf.name)
 
 
@@ -677,4 +919,5 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     build_pictures(set(args) or None)
     if "--pdf" in sys.argv:
-        build_pdf()
+        build_pdf("User-Guide-Submitter")
+        build_pdf("User-Guide-Change-Manager")
