@@ -229,7 +229,7 @@ If something is missing, a red bar appears at the top and nothing is saved. Fix 
 | **Emergency** | **Emergency CAB**, convened straight away | Stay reachable. The CM team keeps in touch until it's done |
 | **Standard** | **Implementation** | Make the change in your planned window (section 10) |
 
-**Only the CM team moves requests between stages.** The boards record their decisions, and the CM team moves the request on once a decision is in. You can always see where your request is on the board, or on its progress tracker.
+**The CM team handles everything after you submit.** The TRB, CAB, ECAB and Change Authority meet and decide, and the CM team records each board's decision and notes in the portal and moves your request on. Nobody from the boards works in the portal, so **the CM team is your contact** for any question about your request. You can always see where it is on the board, or on its progress tracker.
 
 ---
 
@@ -274,7 +274,7 @@ Once it has moved on, the details show as plain text and can't be changed. You c
 ## 9. When your request comes back to you
 
 ### Needs changes (from the TRB)
-The TRB may send a Normal request back to you instead of approving it. You'll get an email (*CR-… needs changes before TRB review*):
+If the TRB wants something changed before it approves a Normal request, the CM team sends it back to you with **Needs changes**. You'll get an email (*CR-… needs changes before TRB review*):
 
 ![The needs-changes email](docs/user-guides/img/13-email.png)
 
@@ -292,12 +292,12 @@ The TRB may send a Normal request back to you instead of approving it. You'll ge
 The CM team may send a request back a stage, for example when information is missing or the scope changed. If it comes back to **Requested**, you'll get *CR-… was sent back to you*, and the reason is in the email and the History. Fix it as above.
 
 ### Rejected
-A board can reject a change. The request closes, and you get *CR-… was rejected*. The reason is on that board's notes tab, starting *REJECTED:*.
+If a board rejects a change, the CM team records it and the request closes. You get *CR-… was rejected*. The board's reason is on that board's notes tab, starting *REJECTED:*.
 
 A rejected request can't be reopened. If the change is still needed, fix what the board raised and **submit a new request**, which starts from the beginning (SOP 6.10).
 
 ### Deferred or held
-If the CAB defers your request, or the Change Authority holds it, the decision stays **Pending** and the reason is written in that board's notes. It's usually taken up at the next meeting.
+If the CAB defers your request, or the Change Authority holds it, the decision stays **Pending** and the CM team writes the reason in that board's notes. It's usually taken up at the next meeting.
 
 ---
 
@@ -364,7 +364,8 @@ You won't get an email when you submit, when someone comments, or when your requ
 | Can I add a file later? | Yes, at any stage except Close. Click **Save changes** afterwards |
 | Can I delete or withdraw my request? | Not yourself. Add a comment saying why, and contact the CM team |
 | My change is urgent | If it meets the Emergency criteria (section 2), submit it as **Emergency** and contact the CM team straight away |
-| Can I move my request to the next stage? | No. Only the CM team moves requests, once each board's decision is in |
+| Can I move my request to the next stage? | No. Only the CM team moves requests, once each board has decided |
+| Who records the board decisions? | The CM team, after each board meeting. Board members don't use the portal |
 | Who do I contact? | The Change Enablement (CM) team, through the Change Management SharePoint page |
 
 > **Don't edit requests directly in the SharePoint list.** Always use the portal. Editing the list skips the History and the emails (SOP 11.1).

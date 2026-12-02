@@ -476,7 +476,7 @@ def email():
             '<div class="from"><div class="av">CM</div><div><b>Change Management</b><br><span style="color:#6B7280;font-size:12.5px">'
             'To: Keegan Bowman</span></div></div>'
             '<p style="font-size:14px"><b>CR-2026-015 — Upgrade VDI client to Horizon 2406</b> moved from <b>Technical Review Board</b> to <b>Requested</b>.</p>'
-            '<table><tr><td><b>By</b></td><td>Dana Whitfield</td></tr>'
+            '<table><tr><td><b>By</b></td><td>Maria Lindqvist</td></tr>'
             '<tr><td><b>Comment</b></td><td>NEEDS CHANGES: Rollback Plan step 3 doesn\'t say how to restore the 2312 package. '
             'Add the SCCM package ID and who runs the rollback.</td></tr>'
             '<tr><td><b>Requested by</b></td><td>Keegan Bowman</td></tr>'
@@ -548,7 +548,7 @@ def pictures():
 
     hist_nc = [
         ("Technical Review Board → Requested", "NEEDS CHANGES: Rollback Plan step 3 doesn't say how to restore the 2312 package. "
-         "Add the SCCM package ID and who runs the rollback.", "Dana Whitfield · 03 Dec 2026 14:02"),
+         "Add the SCCM package ID and who runs the rollback.", "Maria Lindqvist · 03 Dec 2026 14:02"),
         ("Requested → Technical Review Board", "Complete. Dates checked on the schedule.", "Maria Lindqvist · 02 Dec 2026 08:40"),
         ("Created", "Submitted in the app by Keegan Bowman", "Keegan Bowman · 01 Dec 2026 09:14"),
     ]
@@ -568,7 +568,7 @@ def pictures():
         ("Comment (Requested)", "Rollback Plan updated: SCCM package ID and rollback owner added (v2 attached).",
          "Keegan Bowman · 03 Dec 2026 16:20"),
         ("Technical Review Board → Requested", "NEEDS CHANGES: Rollback Plan step 3 doesn't say how to restore…",
-         "Dana Whitfield · 03 Dec 2026 14:02"),
+         "Maria Lindqvist · 03 Dec 2026 14:02"),
         ("Created", "Submitted in the app by Keegan Bowman", "Keegan Bowman · 01 Dec 2026 09:14"),
     ]
     trb = ('<div class="sect">Technical Review Board</div>' + vrow("TRB decision", "Approved") +
@@ -747,26 +747,25 @@ def cm_pictures():
         calls={"notes": 2}, scroll=220), (1366, 768)
 
     # CAB: CAB member's decision, CM records the approver and moves it on.
-    cab_edit = sect("Change Advisory Board") + vrow("CAB decision", "Approved") + wide("CAB approver", picker("Col. Erin Strand"), n=2)
-    cab_form = details_readonly(trb_ro() + cab_edit).replace('<div class="lbl">CAB decision</div>',
-                                                             '<div class="lbl">CAB decision<span class="ib">1</span></div>')
+    cab_edit = sect("Change Advisory Board") + card("CAB decision", dd("Approved"), n=1) + wide("CAB approver", picker("Col. Erin Strand"), n=2)
+    cab_form = details_readonly(trb_ro() + cab_edit)
     yield "cm-04-cab", detail(
         *CR_N, "N", "Change Advisory Board", cab_form, ["Description", "TRB", "CAB"], "CAB", "",
         "Approved at the CAB 10 Dec. Deconflicted with CR-2026-012: that one now runs 14 Dec.",
-        [H_TO_CAB, H_TO_TRB, H_CREATED], [SB, AC, move("Move to Change Authority &#8594;", 3, hl=True)],
+        [H_TO_CAB, H_TO_TRB, H_CREATED], [SB, REJ, AC, move("Move to Change Authority &#8594;", 3, hl=True)],
         scroll=270), (1366, 768)
 
-    cab_empty = sect("Change Advisory Board") + vrow("CAB decision", "Approved") + wide("CAB approver", ti("", "Find people"))
+    cab_empty = sect("Change Advisory Board") + card("CAB decision", dd("Approved")) + wide("CAB approver", ti("", "Find people"))
     yield "cm-05-gate", detail(
         *CR_N, "N", "Change Advisory Board", details_readonly(trb_ro() + cab_empty), ["Description", "TRB", "CAB"], "CAB", "",
-        "Approved at the CAB 10 Dec.", [H_TO_CAB, H_TO_TRB, H_CREATED], [SB, AC, move("Move to Change Authority &#8594;")],
+        "Approved at the CAB 10 Dec.", [H_TO_CAB, H_TO_TRB, H_CREATED], [SB, REJ, AC, move("Move to Change Authority &#8594;")],
         scroll=300, notify_html=notify("err", "Pick the CAB approver before this change can move on.")), (1366, 768)
 
     # Send back with a comment.
     yield "cm-06-sendback", detail(
-        *CR_N, "N", "Change Advisory Board", details_readonly(trb_ro() + cab_empty), ["Description", "TRB", "CAB"], "CAB", "",
+        *CR_N, "N", "Change Advisory Board", details_readonly(trb_ro() + cab_empty.replace(dd("Approved"), dd("Pending"))), ["Description", "TRB", "CAB"], "CAB", "",
         "Deferred: the CAB wants the pilot results before approving.", [H_TO_CAB, H_TO_TRB, H_CREATED],
-        [with_n(SB, 2, hl=True), AC, move("Move to Change Authority &#8594;")], scroll=300,
+        [with_n(SB, 2, hl=True), REJ, AC, move("Move to Change Authority &#8594;")], scroll=300,
         calls={"comment": 1, "hl_comment": True},
         comment_hint='<span style="color:#1F2937">Pilot results needed. Re-test with the TRB after the Bldg 2105 pilot.</span>'), (1366, 768)
 
