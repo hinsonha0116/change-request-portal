@@ -1,11 +1,5 @@
 # Change Request Portal: Change Manager's guide
 
-This guide is for the **Change Enablement (CM) team**. It walks through the portal as the CM team sees it, then takes you step by step through a change, from the moment it's submitted to the moment it's closed and archived.
-
-> **Only two kinds of people use the portal: the CM team, and submitters / implementers.** The TRB, CAB, ECAB and Change Authority still meet and decide, but nobody from those boards works in the portal. **The CM team records every board's decision, checklist, notes and approver**, and clicks **Needs changes**, **Reject** and **Move** for them.
-
-It follows the **Change Enablement SOP** and the portal as built, including the updates in [DetailScreen-Fixes.md](DetailScreen-Fixes.md): the Emergency CAB, software and hardware details, the CMDB tasker and *CMDB updated* check, several assignees, a History line for every field change, and the CAB and Authority approvers. Submitters have their own guide: [User-Guide-Submitter.md](User-Guide-Submitter.md).
-
 > **The pictures are drawings of the portal's screens, not screenshots.** Names, numbers and dates in them are examples. Pink numbered circles match the numbered steps in the text.
 
 ## Contents
