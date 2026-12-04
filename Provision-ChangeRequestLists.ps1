@@ -128,6 +128,16 @@ Add-FieldIfMissing $cr 'SerialNumbers'      Note       # one per line
 Add-FieldIfMissing $cr 'NewSerialNumbers'   Note       # replacements, one per line
 Add-FieldIfMissing $cr 'CMDBUpdated'        Boolean  -Default '0'   # ticked once the HW or SW managers have updated the CMDB
 
+# CM-3 Change Request form (see CR-Form/CR-Form-Flow-Guide.md)
+Add-FieldIfMissing $cr 'CRChangeTypes'      Text       # ticked form change types, e.g. "Hardware; Firmware / IOS / OS"
+Add-FieldIfMissing $cr 'CRChangeTypeOther'  Text
+Add-FieldIfMissing $cr 'RequestedPath'      Choice   -Choices 'To be classified','NSI (zero-impact only)','SIA Required','Emergency / Expedited SIA' -Default 'To be classified'
+Add-FieldIfMissing $cr 'TemporaryChange'    Boolean  -Default '0'   # temporary / test / demo
+Add-FieldIfMissing $cr 'TemporaryStart'     DateTime
+Add-FieldIfMissing $cr 'TemporaryEnd'       DateTime
+Add-FieldIfMissing $cr 'Baseline'           Note       # "From": the current approved baseline
+Add-FieldIfMissing $cr 'BackoutPlan'        Note       # rollback / back-out, required before the CAB
+
 # Technical Review Board stage (Normal changes only)
 Add-FieldIfMissing $cr 'TRBDecision'        Choice   -Choices 'Pending','Approved','Needs changes','Rejected' -Default 'Pending'
 Add-FieldIfMissing $cr 'TRBNotes'           Note
@@ -136,11 +146,11 @@ Add-FieldIfMissing $cr 'TRBTested'          Boolean  -Default '0'
 Add-FieldIfMissing $cr 'TRBSecurityReviewed' Boolean -Default '0'
 
 # Emergency CAB stage (Emergency changes only; CAB members decide)
-Add-FieldIfMissing $cr 'ECABDecision'       Choice   -Choices 'Pending','Approved','Rejected' -Default 'Pending'
+Add-FieldIfMissing $cr 'ECABDecision'       Choice   -Choices 'Pending','Approved','Approved with conditions','Hold','Rejected' -Default 'Pending'
 Add-FieldIfMissing $cr 'ECABNotes'          Note
 
 # Change Advisory Board stage
-Add-FieldIfMissing $cr 'CABDecision'        Choice   -Choices 'Pending','Approved','Rejected' -Default 'Pending'
+Add-FieldIfMissing $cr 'CABDecision'        Choice   -Choices 'Pending','Approved','Approved with conditions','Hold','Rejected' -Default 'Pending'
 Add-FieldIfMissing $cr 'CABNotes'           Note
 Add-FieldIfMissing $cr 'CABApprover'        User       # who approved at the CAB (or ECAB)
 
@@ -171,6 +181,19 @@ Add-FieldIfMissing $hist 'Comment'   Note
 
 # The app writes "CR-00012" into Title, so show it as "CR Number" (internal name stays Title)
 Set-PnPField -List $hist -Identity 'Title' -Values @{ Title = 'CR Number' } | Out-Null
+
+# ---------------------------------------------------------------- A6 Systems
+# One row per A6 program (Title = the program name exactly as the app lists it).
+# The CR form flow reads eMASS ID, acronym, ATO status, ISSM and PM from here.
+$sys = 'A6 Systems'
+Add-ListIfMissing $sys
+Set-PnPField -List $sys -Identity 'Title' -Values @{ Title = 'System name' } | Out-Null
+Add-FieldIfMissing $sys 'Acronym'             Text
+Add-FieldIfMissing $sys 'eMASSID'             Text
+Add-FieldIfMissing $sys 'AuthorizationStatus' Text
+Add-FieldIfMissing $sys 'ISSM'                User
+Add-FieldIfMissing $sys 'ProgramManager'      User
+Add-FieldIfMissing $sys 'Active'              Boolean  -Default '1'
 
 # Index columns the app filters on so queries stay fast as the lists grow
 Set-PnPField -List $cr   -Identity 'Stage'     -Values @{ Indexed = $true } | Out-Null

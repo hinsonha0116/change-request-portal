@@ -10,7 +10,7 @@ This flow emails the **HW or SW managers** to update the CMDB when a change has 
 
 The managers are the **same people** who get the new-request emails (build guide 8a).
 
-**This guide replaces step 6g** of update Part 6 in [DetailScreen-Fixes.md](DetailScreen-Fixes.md). Build the tasker here **or** in the stage-notifications flow, not both, or the managers get every tasker twice. If you already added the 6g **Needs CMDB tasker** condition to **Change Request – Stage notifications**, delete it there (and its two manager variables) once this flow works.
+**This guide replaces step 6g** of update Part 6 (now built; its steps are in git history, see [DetailScreen-Fixes.md](DetailScreen-Fixes.md)). Build the tasker here **or** in the stage-notifications flow, not both, or the managers get every tasker twice. If you already added the 6g **Needs CMDB tasker** condition to **Change Request – Stage notifications**, delete it there (and its two manager variables) once this flow works.
 
 **Before you start:** do update Part 6 steps 6a–6f first. This flow reads the new software and hardware columns and the **CMDB updated** field.
 

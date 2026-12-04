@@ -1,17 +1,18 @@
 # Change Request Portal: to-do list
 
-*Created 4 Nov 2026, updated 16 Nov 2026. The Part numbers refer to the old updates document, now folded into the build guide. Tick items off (`- [x]`) as they're done.*
+*Created 4 Nov 2026, updated 4 Dec 2026. The Part numbers refer to the old updates document, now folded into the build guide. Tick items off (`- [x]`) as they're done.*
 
-## Current updates ([DetailScreen-Fixes.md](DetailScreen-Fixes.md))
+## Updates built (4 Dec 2026)
 
-- [ ] **Part 1:** hover text explaining the change types on New Request
-- [ ] **Part 2:** "Other" in the A6 program list, with a free-text box
-- [ ] **Part 3:** several assignees (SharePoint *Allow multiple selections*, then the Assignee card)
-- [ ] **Part 4:** Emergency CAB route (Requested → ECAB → Implementation → PIR → Close). *Finish any Emergency requests at CAB or Change Authority first.*
-- [ ] **Part 5:** a History line listing every field change on save
-- [ ] **Part 6:** software and hardware details on each request, the CMDB tasker email to the HW or SW managers, and the required *CMDB updated* check. The tasker is its own flow: [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md)
-- [ ] **Part 7:** CAB approver and Authority approver people pickers, editable only at their stage
-- [ ] Once done, fold these into the build guide and clear the updates doc.
+- [x] **Parts 1–7** of the updates document: change-type help, "Other" A6 program, several assignees, Emergency CAB route, History line for every field change, software/hardware details with the CMDB tasker ([CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md)), CAB and Authority approvers
+- [ ] Fold Parts 1–7 into the build guide and the CM user guide (steps in `git show bb12b98:DetailScreen-Fixes.md`)
+
+## CM-3 Change Request form ([CR-Form/](CR-Form/README.md))
+
+- [ ] Fill in the **A6 Systems** list rows (eMASS, ATO status, ISSM, PM) for every program
+- [ ] Portal changes from [Portal-Changes.md](CR-Form/Portal-Changes.md): new fields, implementer before CAB, *Approved with conditions* and *Hold*
+- [ ] Upload the template, add the Office Script and run the Step 3 test in [CR-Form-Flow-Guide.md](CR-Form/CR-Form-Flow-Guide.md)
+- [ ] Build the **Change Request – CR form** flow and run its tests
 
 ## Change archive ([Change-Archive-Guide.md](Change-Archive-Guide.md))
 
