@@ -6,7 +6,7 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 
 | Form section | Comes from |
 |---|---|
-| **1 Identification** | CR number, created date, title, requester name/DSN/email (as now). Office and role come from the requester's directory profile. **eMASS ID, acronym, authorization status, ISSM and Program Manager** would come from an **A6 Systems** list, one row per program. *On hold:* until that list exists, these boxes are left blank on the form |
+| **1 Identification** | CR number, created date, title, requester name/DSN/email (as now). Office and role come from the requester's directory profile. **eMASS ID, acronym, authorization status, ISSM and Program Manager** come from a new **A6 Systems** list, one row per program (Step 1) |
 | **2 Type and priority** | **Change types:** the Category, plus *Also affects* tick boxes in the same card (`CRChangeTypes`). **Priority:** Emergency change type → *Emergency / IAVA CAT I*; Priority 1 or 2 → *Urgent*; otherwise *Routine*. **Temporary / test / demo** and **Requested path:** not used, left blank to fill in by hand |
 | **3 From / To / Why** | **From:** new `Baseline` field. **To:** Description. **Why:** Justification |
 | **4 Scope** | The software/hardware fields (row 1, row 2 *N/A*). **Other components / PPS / interfaces:** Affected systems |
@@ -26,9 +26,7 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 
 **CABDecision** and **ECABDecision:** open each column and add two choices, `Approved with conditions` and `Hold`, so the list reads *Pending, Approved, Approved with conditions, Hold, Rejected*.
 
-> **⏸ On hold.** The A6 Systems list below isn't needed yet: skip it for now. Without it, the form leaves eMASS ID, acronym, authorization status, ISSM and Program Manager blank, and doesn't tick ISSM or Program Manager in section 6. They can be filled in by hand on the form. When the program details are known, build the list and follow *Adding A6 Systems later* in [CR-Form-Flow-Guide.md](CR-Form-Flow-Guide.md).
-
-**New list: A6 Systems** *(on hold)*. **+ New › List › Blank list**, name it `A6 Systems`, and add:
+**New list: A6 Systems.** **+ New › List › Blank list**, name it `A6 Systems`, and add:
 
 | Name | Type | Settings |
 |---|---|---|
@@ -42,7 +40,7 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 
 Add one row per A6 program. Give the CM team **Edit** rights on this list and everyone else **Read**. A request with **Other** as its program has no row, so those boxes on the form stay blank.
 
-Then, in Power Apps Studio, go to **Data**, refresh **Change Requests**. (Add **A6 Systems** as a data source only if you do Step 9.)
+Then, in Power Apps Studio, go to **Data**, refresh **Change Requests**, and **+ Add data › A6 Systems** (needed only for Step 9).
 
 ## Step 2 — App.Formulas
 Add to the **end**:
@@ -176,7 +174,7 @@ In the change-log formula at the start of **`frmDetail` › OnSuccess**, add the
 ## Step 8 — Archive
 Nothing to change. The filled form is an attachment on the request, so the archive flow files it with the other attachments when the change closes.
 
-## Step 9 — Optional, on hold: the program list from A6 Systems
+## Step 9 — Optional: the program list from A6 Systems
 To keep the program list in one place, so a new program needs only a row in **A6 Systems**, replace `A6Programs` in App.Formulas with:
 ```powerfx
 A6Programs = Ungroup(

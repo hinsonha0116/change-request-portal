@@ -9,7 +9,7 @@
 
 ## CM-3 Change Request form ([CR-Form/](CR-Form/README.md))
 
-- ⏸ **On hold:** the **A6 Systems** list (eMASS, ATO status, ISSM, PM per program). The form leaves those boxes blank until it exists
+- [ ] Fill in the **A6 Systems** list rows (eMASS, ATO status, ISSM, PM) for every program
 - [ ] Portal changes from [Portal-Changes.md](CR-Form/Portal-Changes.md): new fields, implementer before CAB, *Approved with conditions* and *Hold*
 - [ ] Upload the template, add the Office Script and run the Step 3 test in [CR-Form-Flow-Guide.md](CR-Form/CR-Form-Flow-Guide.md)
 - [ ] Build the **Change Request – CR form** flow and run its tests
