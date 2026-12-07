@@ -131,10 +131,6 @@ Add-FieldIfMissing $cr 'CMDBUpdated'        Boolean  -Default '0'   # ticked onc
 # CM-3 Change Request form (see CR-Form/CR-Form-Flow-Guide.md)
 Add-FieldIfMissing $cr 'CRChangeTypes'      Text       # ticked form change types, e.g. "Hardware; Firmware / IOS / OS"
 Add-FieldIfMissing $cr 'CRChangeTypeOther'  Text
-Add-FieldIfMissing $cr 'RequestedPath'      Choice   -Choices 'To be classified','NSI (zero-impact only)','SIA Required','Emergency / Expedited SIA' -Default 'To be classified'
-Add-FieldIfMissing $cr 'TemporaryChange'    Boolean  -Default '0'   # temporary / test / demo
-Add-FieldIfMissing $cr 'TemporaryStart'     DateTime
-Add-FieldIfMissing $cr 'TemporaryEnd'       DateTime
 Add-FieldIfMissing $cr 'Baseline'           Note       # "From": the current approved baseline
 
 # Technical Review Board stage (Normal changes only)
