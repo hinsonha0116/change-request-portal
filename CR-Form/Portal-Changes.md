@@ -10,7 +10,7 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 | **2 Type and priority** | **Change types:** the Category, plus *Also affects* tick boxes in the same card (`CRChangeTypes`). **Priority:** Emergency change type → *Emergency / IAVA CAT I*; Priority 1 or 2 → *Urgent*; otherwise *Routine*. **Temporary / test / demo** and **Requested path:** new fields |
 | **3 From / To / Why** | **From:** new `Baseline` field. **To:** Description. **Why:** Justification |
 | **4 Scope** | The software/hardware fields (row 1, row 2 *N/A*). **Other components / PPS / interfaces:** Affected systems |
-| **5 Implementation** | **Implementer:** the Assignees, who are now picked **before the CAB** (Step 6). Office and role come from the first assignee's directory profile. **Window:** Planned start and end. **Rollback / back-out:** new `BackoutPlan` field |
+| **5 Implementation** | **Implementer:** the Assignees, who are now picked **before the CAB** (Step 6). Office and role come from the first assignee's directory profile. **Window:** Planned start and end. **Rollback / back-out:** points to the Rollback Plan attached to the request |
 | **6 Approval** | Originator and date submitted. **Approver:** the CAB approver, with *ISSM* or *Program Manager* ticked when they're that system's ISSM or PM. **Disposition:** the CAB (or ECAB) decision, which gets two new options, *Approved with conditions* and *Hold*. **Conditions:** the CAB (or ECAB) notes |
 
 **Time:** about 3 hours, then the flow guide.
@@ -27,7 +27,6 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 | `TemporaryStart` | Date and time | Date only |
 | `TemporaryEnd` | Date and time | Date only |
 | `Baseline` | Multiple lines of text | *Use enhanced rich text* **off** |
-| `BackoutPlan` | Multiple lines of text | *Use enhanced rich text* **off** |
 
 **CABDecision** and **ECABDecision:** open each column and add two choices, `Approved with conditions` and `Hold`, so the list reads *Pending, Approved, Approved with conditions, Hold, Rejected*.
 
@@ -66,12 +65,11 @@ The form's change types go **inside the Category card**, so requesters see one q
 
 The box that matches the Category drop-down ticks itself and can't be unticked. Category itself doesn't change: it keeps its 3 values, and everything that uses it works as before. The ticked boxes are saved in `CRChangeTypes` by a hidden card.
 
-1. **Edit fields › + Add field:** tick **CRChangeTypes, CRChangeTypeOther, RequestedPath, TemporaryChange, TemporaryStart, TemporaryEnd, Baseline** and **BackoutPlan**, and click **Add**.
+1. **Edit fields › + Add field:** tick **CRChangeTypes, CRChangeTypeOther, RequestedPath, TemporaryChange, TemporaryStart, TemporaryEnd** and **Baseline**, and click **Add**.
 2. **Placement:**
    - **CRChangeTypeOther** just after **Category**.
    - **RequestedPath, TemporaryChange, TemporaryStart, TemporaryEnd** just after **Impact**.
    - **Baseline** just **before** Description.
-   - **BackoutPlan** just after Justification.
    - **CRChangeTypes** at the **bottom**, with the other hidden cards.
 3. **Unlock** each new card, and the **Category** card, and apply the sizes from build guide 4.3.
 4. **Labels and settings on each card:**
@@ -86,7 +84,6 @@ The box that matches the Category drop-down ticks itself and can't be unticked. 
    | TemporaryStart | `"Temporary from"` | `DataCardValueT.Value` *(the TemporaryChange toggle)* | same as Visible | |
    | TemporaryEnd | `"Temporary until"` | same as TemporaryStart | same as Visible | |
    | Baseline | `"From: current approved baseline"` | `true` | `true` | Text box **Mode** `TextMode.MultiLine`, **Height** `60`, **HintText** `"What is authorized today: make / model / version / firmware / document / PPS / setting"` |
-   | BackoutPlan | `"Rollback / back-out plan"` | `true` | `true` | Text box **Mode** `TextMode.MultiLine`, **Height** `60`, **HintText** `"How the approved baseline is restored if the change fails"` |
 
    Rename the **Description** card's label to `"To: what will be different"` and the **Justification** label to `"Why"` if you want them to read like the form. The column names don't change.
 5. **The tick boxes, inside the Category card.** Select the **Category** card and insert:
@@ -132,19 +129,12 @@ Category is already required, and its box ticks itself, so every request has at 
 > **Why tick boxes and not a multi-select drop-down?** The card combo boxes don't show their choices in this environment ([Troubleshooting-Notes](../Troubleshooting-Notes.md), Issue 1), and classic Drop downs only take one value.
 
 ## Step 4 — Detail screen (`frmDetail`)
-1. **Edit fields › + Add field:** add the same eight fields, in the same places as Step 3. **CRChangeTypes** goes at the bottom, hidden.
+1. **Edit fields › + Add field:** add the same seven fields, in the same places as Step 3. **CRChangeTypes** goes at the bottom, hidden.
 2. **Labels and Visible:** as in Step 3, except:
-   - **RequestedPath**, **TemporaryChange**, **Baseline** and **BackoutPlan:** **Visible** `true`.
+   - **RequestedPath**, **TemporaryChange** and **Baseline:** **Visible** `true`.
    - **CRChangeTypeOther:** **Visible** `chkCT8.Value`.
    - **TemporaryStart** and **TemporaryEnd:** **Visible** the TemporaryChange toggle's value.
-3. **DisplayMode:**
-   - **BackoutPlan:** editable in *Requested*, and by the CM team until the CAB. This lets CM add it to a request that's already past Requested:
-     ```powerfx
-     If(varCR.Stage.Value = "Requested" ||
-        (IsCM && LookUp(Stages, Name = varCR.Stage.Value).Order < LookUp(Stages, Name = "Emergency CAB").Order),
-        DisplayMode.Edit, DisplayMode.View)
-     ```
-   - **All the others:** `If(varCR.Stage.Value = "Requested", DisplayMode.Edit, DisplayMode.View)`, as for the other request fields.
+3. **DisplayMode:** `If(varCR.Stage.Value = "Requested", DisplayMode.Edit, DisplayMode.View)`, as for the other request fields.
 4. **Tick boxes in the Category card:** the same label and 8 check boxes as Step 3, item 5, named `lblAlsoAffectsDetail` and `chkCT1` to `chkCT8`. Position the label under `drpCategoryDetail` instead of `drpCategory`, and leave out **Reset**. The other differences:
 
    | Box | Default | DisplayMode |
@@ -177,17 +167,15 @@ Category is already required, and its box ticks itself, so every request has at 
         (IsCM && LookUp(Stages, Name = varCR.Stage.Value).Order < LookUp(Stages, Name = "Implementation").Order),
         DisplayMode.Edit, DisplayMode.View)
      ```
-2. **`frmDetail` › OnSuccess**, `"advance"` section: add these two rules at the **start** of the `If(`, before the TRB rule:
+2. **`frmDetail` › OnSuccess**, `"advance"` section: add this rule at the **start** of the `If(`, before the TRB rule:
    ```powerfx
                 nxt.Name in ["Change Advisory Board", "Emergency CAB"] && CountRows(varCR.Assignee) = 0,
                     Notify("Pick the implementer (Assignees) before this change goes to the " & If(nxt.Name = "Emergency CAB", "ECAB", "CAB") & ".", NotificationType.Error),
-                nxt.Name in ["Change Advisory Board", "Emergency CAB"] && IsBlank(varCR.BackoutPlan),
-                    Notify("Add the rollback / back-out plan before this change goes to the " & If(nxt.Name = "Emergency CAB", "ECAB", "CAB") & ".", NotificationType.Error),
    ```
    Standard changes never go to a board, so they aren't affected.
 
 ## Step 7 — Change log
-In the change-log formula at the start of **`frmDetail` › OnSuccess**, add these lines to the `Table(…)`. Put the short ones after **Affected systems**, and the two long ones (`big: true`) after **Justification**.
+In the change-log formula at the start of **`frmDetail` › OnSuccess**, add these lines to the `Table(…)`. Put the short ones after **Affected systems**, and the long one (`big: true`) after **Justification**.
 ```powerfx
                     {f: "Change types",           a: o.CRChangeTypes,                      b: n.CRChangeTypes,                      big: false},
                     {f: "Other change type",      a: o.CRChangeTypeOther,                  b: n.CRChangeTypeOther,                  big: false},
@@ -198,7 +186,6 @@ In the change-log formula at the start of **`frmDetail` › OnSuccess**, add the
 ```
 ```powerfx
                     {f: "Baseline (from)",        a: o.Baseline,                           b: n.Baseline,                           big: true},
-                    {f: "Back-out plan",          a: o.BackoutPlan,                        b: n.BackoutPlan,                        big: true},
 ```
 
 ## Step 8 — Archive

@@ -55,7 +55,7 @@ You can also edit the template in Word yourself: move text, restyle, or type a p
 | 4 | `{{CI1Name}}` `{{CI1Baseline}}` `{{CI1Change}}` | Software: name, current version, new version. Hardware: make and model, serials, replacement serials |
 | 4 | `{{CI2Name}}` `{{CI2Baseline}}` `{{CI2Change}}` · `{{OtherScope}}` | *N/A* · Affected systems |
 | 5 | `{{Implementer}}` · `{{ImplementerOrg}}` | Assignees · first assignee's office and job title |
-| 5 | `{{WindowBegin}}` · `{{WindowEnd}}` · `{{Rollback}}` | Planned start and end · Back-out plan |
+| 5 | `{{WindowBegin}}` · `{{WindowEnd}}` · `{{Rollback}}` | Planned start and end · *See the attached Rollback Plan:* and the name of the attachment with "rollback" in its name |
 | 6 | `{{OriginatorName}}` · `{{SubmittedDate}}` | Requested by · date submitted |
 | 6 | `{{chkApproverISSM}}` `{{chkApproverPM}}` · `{{ApproverName}}` · `{{ApprovedDate}}` | Ticked when the CAB approver is that system's ISSM or PM · CAB approver · date it left the CAB |
 | 6 | `{{chkApproved}}` `{{chkApprovedConditions}}` `{{chkDisapproved}}` `{{chkHold}}` · `{{Conditions}}` | CAB (or ECAB) decision · CAB (or ECAB) notes |
@@ -126,6 +126,8 @@ Add these actions in order. **Rename each one exactly as shown** (**⋯ › Rena
 | 10 | **Get user profile (V2)** (Office 365 Users) | `Get implementer` | **User (UPN):** `coalesce(first(outputs('Assignee_list'))?['Email'], '')` *(expression)* |
 | 11 | **Compose** | `Decision` | `if(equals(triggerBody()?['FromStage'], 'Emergency CAB'), coalesce(body('Get_item')?['ECABDecision']?['Value'], ''), coalesce(body('Get_item')?['CABDecision']?['Value'], ''))` *(expression)* |
 | 12 | **Compose** | `Board notes` | `if(equals(triggerBody()?['FromStage'], 'Emergency CAB'), coalesce(body('Get_item')?['ECABNotes'], ''), coalesce(body('Get_item')?['CABNotes'], ''))` *(expression)* |
+| 13 | **Get attachments** (SharePoint) | `Get attachments` | Your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* |
+| 14 | **Filter array** | `Rollback files` | **From:** `body('Get_attachments')` *(expression)* · click **Edit in advanced mode** and paste `@contains(toLower(item()?['DisplayName']), 'rollback')` |
 
 **`Assignee list` › Inputs** *(expression)*. This works whether **Assignee** holds one person or several:
 ```
@@ -192,7 +194,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
   "ImplementerOrg": "@{coalesce(body('Get_implementer')?['department'], '')}@{if(empty(body('Get_implementer')?['jobTitle']), '', concat(' / ', body('Get_implementer')?['jobTitle']))}",
   "WindowBegin": "@{if(empty(body('Get_item')?['PlannedStart']), '', convertFromUtc(body('Get_item')?['PlannedStart'], 'W. Europe Standard Time', 'dd MMM yyyy'))}",
   "WindowEnd": "@{if(empty(body('Get_item')?['PlannedEnd']), '', convertFromUtc(body('Get_item')?['PlannedEnd'], 'W. Europe Standard Time', 'dd MMM yyyy'))}",
-  "Rollback": "@{coalesce(body('Get_item')?['BackoutPlan'], 'See the attached Rollback Plan.')}",
+  "Rollback": "@{if(empty(body('Rollback_files')), 'See the Rollback Plan attached to the request.', concat('See the attached Rollback Plan: ', first(body('Rollback_files'))?['DisplayName']))}",
 
   "OriginatorName": "@{body('Get_item')?['RequestedBy']}",
   "SubmittedDate": "@{convertFromUtc(body('Get_item')?['Created'], 'W. Europe Standard Time', 'dd MMM yyyy')}",
@@ -211,6 +213,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 **Notes:**
 - **Dates** use `W. Europe Standard Time`, the same as the other flows. Change it in every line if you use another time zone.
 - **Names** are the full directory names, e.g. *BOWMAN, KEEGAN L CTR USAF USAFE A6/A654*.
+- **Rollback / back-out** names the first attachment with *rollback* in its file name, e.g. *See the attached Rollback Plan: Rollback-Plan-CR-2026-005.pdf*. If no attachment name has *rollback* in it, the form says *See the Rollback Plan attached to the request.*
 - **Signatures** aren't filled in. The form gets the names and dates, and is signed afterwards where your process needs it.
 - **If a value is wrong or blank,** open **Get item › Show raw outputs** and check the column's internal name, as for A6 program.
 
@@ -223,7 +226,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | 3 | **Add attachment** (SharePoint) | `Attach form` | Your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** type `@{outputs('CRNumber')} - CM-3 Change Request @{convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd HHmm')}.docx`, entering the two `@{…}` parts as expressions · **File Content:** `base64ToBinary(body('Run_script')?['result'])` *(expression)* |
 
 **Save.** The whole flow:
-> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Values → Get template → Run script → Attach form
+> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Values → Get template → Run script → Attach form
 
 ---
 

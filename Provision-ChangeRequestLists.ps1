@@ -136,7 +136,6 @@ Add-FieldIfMissing $cr 'TemporaryChange'    Boolean  -Default '0'   # temporary 
 Add-FieldIfMissing $cr 'TemporaryStart'     DateTime
 Add-FieldIfMissing $cr 'TemporaryEnd'       DateTime
 Add-FieldIfMissing $cr 'Baseline'           Note       # "From": the current approved baseline
-Add-FieldIfMissing $cr 'BackoutPlan'        Note       # rollback / back-out, required before the CAB
 
 # Technical Review Board stage (Normal changes only)
 Add-FieldIfMissing $cr 'TRBDecision'        Choice   -Choices 'Pending','Approved','Needs changes','Rejected' -Default 'Pending'
