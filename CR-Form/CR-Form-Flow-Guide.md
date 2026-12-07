@@ -49,8 +49,8 @@ You can also edit the template in Word yourself: move text, restyle, or type a p
 | 1 | `{{Originator}}` · `{{OriginatorContact}}` | Requested by, with office and job title from their profile · DSN and email |
 | 2 | `{{chkHardware}}` `{{chkSoftware}}` `{{chkFirmware}}` `{{chkNetwork}}` `{{chkArchitecture}}` `{{chkDocumentation}}` `{{chkPersonnel}}` `{{chkOther}}` · `{{OtherType}}` | The Category and the ticked *Also affects* boxes |
 | 2 | `{{chkRoutine}}` `{{chkUrgent}}` `{{chkEmergency}}` | Emergency change type → Emergency; Priority 1 or 2 → Urgent; otherwise Routine |
-| 2 | `{{chkTempYes}}` `{{chkTempNo}}` · `{{TempWindow}}` | Temporary / test / demo, and its dates |
-| 2 | `{{chkPathTBC}}` `{{chkPathNSI}}` `{{chkPathSIA}}` `{{chkPathEmergency}}` | Requested path |
+| 2 | `{{chkTempYes}}` `{{chkTempNo}}` · `{{TempWindow}}` | Not used: left blank to fill in by hand |
+| 2 | `{{chkPathTBC}}` `{{chkPathNSI}}` `{{chkPathSIA}}` `{{chkPathEmergency}}` | Not used: left blank to fill in by hand |
 | 3 | `{{From}}` · `{{To}}` · `{{Why}}` | Baseline · Description · Justification |
 | 4 | `{{CI1Name}}` `{{CI1Baseline}}` `{{CI1Change}}` | Software: name, current version, new version. Hardware: make and model, serials, replacement serials |
 | 4 | `{{CI2Name}}` `{{CI2Baseline}}` `{{CI2Change}}` · `{{OtherScope}}` | *N/A* · Affected systems |
@@ -168,15 +168,6 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
   "chkEmergency": "@{equals(body('Get_item')?['ChangeType']?['Value'], 'Emergency')}",
   "chkUrgent": "@{and(not(equals(body('Get_item')?['ChangeType']?['Value'], 'Emergency')), or(startsWith(coalesce(body('Get_item')?['Priority']?['Value'], ''), '1'), startsWith(coalesce(body('Get_item')?['Priority']?['Value'], ''), '2')))}",
   "chkRoutine": "@{and(not(equals(body('Get_item')?['ChangeType']?['Value'], 'Emergency')), not(startsWith(coalesce(body('Get_item')?['Priority']?['Value'], ''), '1')), not(startsWith(coalesce(body('Get_item')?['Priority']?['Value'], ''), '2')))}",
-
-  "chkTempYes": "@{equals(body('Get_item')?['TemporaryChange'], true)}",
-  "chkTempNo": "@{not(equals(body('Get_item')?['TemporaryChange'], true))}",
-  "TempWindow": "@{if(equals(body('Get_item')?['TemporaryChange'], true), concat(if(empty(body('Get_item')?['TemporaryStart']), '', formatDateTime(body('Get_item')?['TemporaryStart'], 'dd MMM yyyy')), ' – ', if(empty(body('Get_item')?['TemporaryEnd']), '', formatDateTime(body('Get_item')?['TemporaryEnd'], 'dd MMM yyyy'))), '')}",
-
-  "chkPathTBC": "@{or(empty(body('Get_item')?['RequestedPath']?['Value']), startsWith(coalesce(body('Get_item')?['RequestedPath']?['Value'], ''), 'To be'))}",
-  "chkPathNSI": "@{startsWith(coalesce(body('Get_item')?['RequestedPath']?['Value'], ''), 'NSI')}",
-  "chkPathSIA": "@{equals(body('Get_item')?['RequestedPath']?['Value'], 'SIA Required')}",
-  "chkPathEmergency": "@{startsWith(coalesce(body('Get_item')?['RequestedPath']?['Value'], ''), 'Emergency')}",
 
   "From": "@{coalesce(body('Get_item')?['Baseline'], '')}",
   "To": "@{coalesce(body('Get_item')?['Description'], '')}",

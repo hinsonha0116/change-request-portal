@@ -7,7 +7,7 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 | Form section | Comes from |
 |---|---|
 | **1 Identification** | CR number, created date, title, requester name/DSN/email (as now). Office and role come from the requester's directory profile. **eMASS ID, acronym, authorization status, ISSM and Program Manager** would come from an **A6 Systems** list, one row per program. *On hold:* until that list exists, these boxes are left blank on the form |
-| **2 Type and priority** | **Change types:** the Category, plus *Also affects* tick boxes in the same card (`CRChangeTypes`). **Priority:** Emergency change type → *Emergency / IAVA CAT I*; Priority 1 or 2 → *Urgent*; otherwise *Routine*. **Temporary / test / demo** and **Requested path:** new fields |
+| **2 Type and priority** | **Change types:** the Category, plus *Also affects* tick boxes in the same card (`CRChangeTypes`). **Priority:** Emergency change type → *Emergency / IAVA CAT I*; Priority 1 or 2 → *Urgent*; otherwise *Routine*. **Temporary / test / demo** and **Requested path:** not used, left blank to fill in by hand |
 | **3 From / To / Why** | **From:** new `Baseline` field. **To:** Description. **Why:** Justification |
 | **4 Scope** | The software/hardware fields (row 1, row 2 *N/A*). **Other components / PPS / interfaces:** Affected systems |
 | **5 Implementation** | **Implementer:** the Assignees, who are now picked **before the CAB** (Step 6). Office and role come from the first assignee's directory profile. **Window:** Planned start and end. **Rollback / back-out:** points to the Rollback Plan attached to the request |
@@ -22,10 +22,6 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 |---|---|---|
 | `CRChangeTypes` | Single line of text | The app saves the ticked types here, e.g. *Hardware; Firmware / IOS / OS* |
 | `CRChangeTypeOther` | Single line of text | |
-| `RequestedPath` | Choice | `To be classified`, `NSI (zero-impact only)`, `SIA Required`, `Emergency / Expedited SIA` · default **To be classified** |
-| `TemporaryChange` | Yes/No | Default **No** |
-| `TemporaryStart` | Date and time | Date only |
-| `TemporaryEnd` | Date and time | Date only |
 | `Baseline` | Multiple lines of text | *Use enhanced rich text* **off** |
 
 **CABDecision** and **ECABDecision:** open each column and add two choices, `Approved with conditions` and `Hold`, so the list reads *Pending, Approved, Approved with conditions, Hold, Rejected*.
@@ -54,7 +50,6 @@ Add to the **end**:
 // CM-3 Change Request form
 CRChangeTypeChoices  = ["Hardware", "Software / image", "Firmware / IOS / OS", "Network / PPS / interconnection",
                         "Architecture / boundary", "Documentation / policy", "Personnel / privilege", "Other"];
-RequestedPathChoices = ["To be classified", "NSI (zero-impact only)", "SIA Required", "Emergency / Expedited SIA"];
 BoardDecisionChoices = ["Pending", "Approved", "Approved with conditions", "Hold", "Rejected"];
 ```
 Keep `DecisionChoices` as it is. The Change Authority still uses it.
@@ -67,10 +62,9 @@ The form's change types go **inside the Category card**, so requesters see one q
 
 The box that matches the Category drop-down ticks itself and can't be unticked. Category itself doesn't change: it keeps its 3 values, and everything that uses it works as before. The ticked boxes are saved in `CRChangeTypes` by a hidden card.
 
-1. **Edit fields › + Add field:** tick **CRChangeTypes, CRChangeTypeOther, RequestedPath, TemporaryChange, TemporaryStart, TemporaryEnd** and **Baseline**, and click **Add**.
+1. **Edit fields › + Add field:** tick **CRChangeTypes, CRChangeTypeOther** and **Baseline**, and click **Add**.
 2. **Placement:**
    - **CRChangeTypeOther** just after **Category**.
-   - **RequestedPath, TemporaryChange, TemporaryStart, TemporaryEnd** just after **Impact**.
    - **Baseline** just **before** Description.
    - **CRChangeTypes** at the **bottom**, with the other hidden cards.
 3. **Unlock** each new card, and the **Category** card, and apply the sizes from build guide 4.3.
@@ -81,10 +75,6 @@ The box that matches the Category drop-down ticks itself and can't be unticked. 
    | Category | `"Change category"` | *(as now)* | *(as now)* | Tick boxes: item 5. **WidthFit** `true`, and drag the card to the full width of the form |
    | CRChangeTypes | *(any)* | `false` | `false` | Saves the tick boxes: item 6 |
    | CRChangeTypeOther | `"Other change type"` | `chkNewCT8.Value` | `chkNewCT8.Value` | |
-   | RequestedPath | `"Requested path"` | `true` | `false` | Classic Drop down `drpRequestedPath`: **Items** `RequestedPathChoices`, **Default** `"To be classified"`. Card **Update** `{Value: drpRequestedPath.Selected.Value}` |
-   | TemporaryChange | `"Temporary / test / demo?"` | `true` | `false` | Toggle: **TrueText** `"Yes"`, **FalseText** `"No"` |
-   | TemporaryStart | `"Temporary from"` | `DataCardValueT.Value` *(the TemporaryChange toggle)* | same as Visible | |
-   | TemporaryEnd | `"Temporary until"` | same as TemporaryStart | same as Visible | |
    | Baseline | `"From: current approved baseline"` | `true` | `true` | Text box **Mode** `TextMode.MultiLine`, **Height** `60`, **HintText** `"What is authorized today: make / model / version / firmware / document / PPS / setting"` |
 
    Rename the **Description** card's label to `"To: what will be different"` and the **Justification** label to `"Why"` if you want them to read like the form. The column names don't change.
@@ -124,18 +114,16 @@ The box that matches the Category drop-down ticks itself and can't be unticked. 
    ```
    A hidden card is still saved, so this works although no one sees the card.
 7. **CRChangeTypeOther card › Update:** `If(chkNewCT8.Value, DataCardValueN.Text, Blank())`
-8. **TemporaryStart / TemporaryEnd cards › Update:** `If(DataCardValueT.Value, DataCardValueN.SelectedDate, Blank())`, using the TemporaryChange toggle's name and that card's own date picker.
 
 Category is already required, and its box ticks itself, so every request has at least one change type. No extra check is needed in `btnSubmit`.
 
 > **Why tick boxes and not a multi-select drop-down?** The card combo boxes don't show their choices in this environment ([Troubleshooting-Notes](../Troubleshooting-Notes.md), Issue 1), and classic Drop downs only take one value.
 
 ## Step 4 — Detail screen (`frmDetail`)
-1. **Edit fields › + Add field:** add the same seven fields, in the same places as Step 3. **CRChangeTypes** goes at the bottom, hidden.
+1. **Edit fields › + Add field:** add the same three fields, in the same places as Step 3. **CRChangeTypes** goes at the bottom, hidden.
 2. **Labels and Visible:** as in Step 3, except:
-   - **RequestedPath**, **TemporaryChange** and **Baseline:** **Visible** `true`.
+   - **Baseline:** **Visible** `true`.
    - **CRChangeTypeOther:** **Visible** `chkCT8.Value`.
-   - **TemporaryStart** and **TemporaryEnd:** **Visible** the TemporaryChange toggle's value.
 3. **DisplayMode:** `If(varCR.Stage.Value = "Requested", DisplayMode.Edit, DisplayMode.View)`, as for the other request fields.
 4. **Tick boxes in the Category card:** the same label and 8 check boxes as Step 3, item 5, named `lblAlsoAffectsDetail` and `chkCT1` to `chkCT8`. Position the label under `drpCategoryDetail` instead of `drpCategory`, and leave out **Reset**. The other differences:
 
@@ -147,7 +135,6 @@ Category is already required, and its box ticks itself, so every request has at 
    Again use `"Software"` on box 2 and `"Network"` on box 4. Requests made before this update have no CRChangeTypes, so they show just their category's box ticked.
 
    The hidden **CRChangeTypes** card's **Update** is the Step 3 formula with `chkCT…` instead of `chkNewCT…`. Set the **Category card › Height** to `chkCT8.Y + chkCT8.Height + 6`. When the card is read-only, the boxes show greyed out but still ticked.
-5. **RequestedPath:** a classic Drop down `drpRequestedPathDetail`, with **Items** `RequestedPathChoices` and **Default** `Coalesce(ThisItem.RequestedPath.Value, "To be classified")`. The card's **Update** is `{Value: drpRequestedPathDetail.Selected.Value}`. Add the read-only label from build guide 5.4, with `Coalesce(ThisItem.RequestedPath.Value, "To be classified")`.
 
 ## Step 5 — CAB and ECAB decisions
 1. **`drpCABDecision` › Items** and **`drpECABDecision` › Items:** `BoardDecisionChoices`.
@@ -181,10 +168,6 @@ In the change-log formula at the start of **`frmDetail` › OnSuccess**, add the
 ```powerfx
                     {f: "Change types",           a: o.CRChangeTypes,                      b: n.CRChangeTypes,                      big: false},
                     {f: "Other change type",      a: o.CRChangeTypeOther,                  b: n.CRChangeTypeOther,                  big: false},
-                    {f: "Requested path",         a: o.RequestedPath.Value,                b: n.RequestedPath.Value,                big: false},
-                    {f: "Temporary",              a: If(o.TemporaryChange, "Yes", "No"),   b: If(n.TemporaryChange, "Yes", "No"),   big: false},
-                    {f: "Temporary from",         a: Text(o.TemporaryStart, "dd mmm yyyy"), b: Text(n.TemporaryStart, "dd mmm yyyy"), big: false},
-                    {f: "Temporary until",        a: Text(o.TemporaryEnd, "dd mmm yyyy"),  b: Text(n.TemporaryEnd, "dd mmm yyyy"),  big: false},
 ```
 ```powerfx
                     {f: "Baseline (from)",        a: o.Baseline,                           b: n.Baseline,                           big: true},
@@ -209,11 +192,10 @@ Programs that are no longer used can be hidden by setting **Active** to No. Requ
 |---|---|---|
 | 1 | New Request: choose **Hardware**, then switch to **Software** | The Hardware box ticks and locks, then unticks; the Software box ticks and locks. Other ticks stay |
 | 2 | Tick **Other** | *Other change type* appears and is required |
-| 3 | Turn **Temporary / test / demo** on | *Temporary from* and *until* appear and are required |
-| 4 | Submit a Hardware request with **Firmware** also ticked | SharePoint shows *Hardware; Firmware / IOS / OS* in CRChangeTypes; Requested path *To be classified* |
-| 5 | Open it on the detail screen, and an older request | The same boxes are ticked, read-only after Requested; the older request shows just its category ticked |
-| 6 | As CM, move a Normal request from TRB to CAB with no Assignees | *Pick the implementer (Assignees)…* |
-| 7 | Pick an assignee as CM in TRB, then move to CAB | Moves; Assignees stay read-only for non-CM users until Implementation |
-| 8 | At CAB, choose **Hold** and click Move | *The CAB decision must be Approved…*; it stays at CAB |
-| 9 | Choose **Approved with conditions**, add the conditions to CAB notes, pick the CAB approver and Move | Moves to Change Authority; History shows the decision change |
-| 10 | Run the flow tests in CR-Form-Flow-Guide.md | The form is attached to the request |
+| 3 | Submit a Hardware request with **Firmware** also ticked | SharePoint shows *Hardware; Firmware / IOS / OS* in CRChangeTypes |
+| 4 | Open it on the detail screen, and an older request | The same boxes are ticked, read-only after Requested; the older request shows just its category ticked |
+| 5 | As CM, move a Normal request from TRB to CAB with no Assignees | *Pick the implementer (Assignees)…* |
+| 6 | Pick an assignee as CM in TRB, then move to CAB | Moves; Assignees stay read-only for non-CM users until Implementation |
+| 7 | At CAB, choose **Hold** and click Move | *The CAB decision must be Approved…*; it stays at CAB |
+| 8 | Choose **Approved with conditions**, add the conditions to CAB notes, pick the CAB approver and Move | Moves to Change Authority; History shows the decision change |
+| 9 | Run the flow tests in CR-Form-Flow-Guide.md | The form is attached to the request |
