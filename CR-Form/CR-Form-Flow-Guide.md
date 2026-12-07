@@ -12,7 +12,7 @@ When the CAB (or, for an Emergency change, the ECAB) approves a change and it mo
 2. **An Office Script**, run by Excel Online's **Run script** (standard), fills the placeholders and builds the finished .docx.
 
 **Before you start:**
-- **The portal changes** in [Portal-Changes.md](Portal-Changes.md): the extra fields, the A6 Systems list, and assignees before the CAB.
+- **The portal changes** in [Portal-Changes.md](Portal-Changes.md): the extra fields and assignees before the CAB. The **A6 Systems** list is on hold; see *Adding A6 Systems later*.
 - **Office Scripts** turned on. You've checked this already: Excel for the web shows **Automate › New Script**.
 
 **Time:** about 2 hours.
@@ -45,7 +45,7 @@ You can also edit the template in Word yourself: move text, restyle, or type a p
 |---|---|---|
 | 1 | `{{CRNumber}}` · `{{DateOpened}}` · `{{Title}}` | CR number, date submitted, title |
 | 1 | `{{SystemName}}` | A6 program |
-| 1 | `{{eMASS}}` · `{{SystemAcronym}}` · `{{AuthStatus}}` · `{{ISSM}}` · `{{ProgramManager}}` | From the program's row in **A6 Systems** |
+| 1 | `{{eMASS}}` · `{{SystemAcronym}}` · `{{AuthStatus}}` · `{{ISSM}}` · `{{ProgramManager}}` | From the program's row in **A6 Systems**. *On hold: blank for now* |
 | 1 | `{{Originator}}` · `{{OriginatorContact}}` | Requested by, with office and job title from their profile · DSN and email |
 | 2 | `{{chkHardware}}` `{{chkSoftware}}` `{{chkFirmware}}` `{{chkNetwork}}` `{{chkArchitecture}}` `{{chkDocumentation}}` `{{chkPersonnel}}` `{{chkOther}}` · `{{OtherType}}` | The Category and the ticked *Also affects* boxes |
 | 2 | `{{chkRoutine}}` `{{chkUrgent}}` `{{chkEmergency}}` | Emergency change type → Emergency; Priority 1 or 2 → Urgent; otherwise Routine |
@@ -118,8 +118,8 @@ Add these actions in order. **Rename each one exactly as shown** (**⋯ › Rena
 | 2 | **Get item** (SharePoint) | `Get item` | Your site · **Change Requests** · Id: `outputs('RequestID')` *(expression)* |
 | 3 | **Compose** | `CRNumber` | `coalesce(body('Get_item')?['CRNumber'], concat('CR-', formatNumber(int(outputs('RequestID')), '00000')))` *(expression)* |
 | 4 | **Compose** | `Program` | `coalesce(body('Get_item')?['A6Program_x002c__x0020_DSN_x002c'], '')` *(expression)* |
-| 5 | **Get items** (SharePoint) | `Get system` | Your site · **A6 Systems** · **Filter Query:** type `Title eq '`, insert the expression `replace(outputs('Program'), '''', '''''')`, then type `'` · **Top Count:** `1` |
-| 6 | **Compose** | `System` | `first(body('Get_system')?['value'])` *(expression)* |
+| 5 | *(on hold: skip)* | | Leave out **Get system** until the A6 Systems list exists |
+| 6 | **Compose** | `System` | `json('{}')` *(expression)*. An empty record: the system fields come out blank |
 | 7 | **Compose** | `Assignee list` | see below |
 | 8 | **Select** | `Implementer names` | **From:** `outputs('Assignee_list')` *(expression)* · click the **Map** switch to text mode · **Map:** `item()?['DisplayName']` *(expression)* |
 | 9 | **Get user profile (V2)** (Office 365 Users) | `Get requester` | **User (UPN):** `coalesce(body('Get_item')?['RequesterEmail'], '')` *(expression)* |
@@ -235,8 +235,8 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | # | Do this | Expect |
 |---|---|---|
 | 1 | Take a **Normal Hardware** request with a CAB approver and assignees through the CAB: decision **Approved**, then **Move** | The flow runs once. The request gets *CR-… - CM-3 Change Request ….docx* under Attachments |
-| 2 | Open the form | Section 1 has the A6 Systems details; ☒ for the ticked change types; ☒ Routine/Urgent/Emergency to match; From/To/Why filled; the hardware row in Scope; the implementer and window; ☒ Approved as requested; the CAB approver and today's date |
-| 3 | Make the CAB approver the program's **ISSM** in A6 Systems, then repeat 1 on another request | ☒ ISSM in section 6 |
+| 2 | Open the form | Section 1 has the CR number, dates, program, requester and title (eMASS, acronym, status, ISSM and PM blank while A6 Systems is on hold); ☒ for the ticked change types; ☒ Routine/Urgent/Emergency to match; From/To/Why filled; the hardware row in Scope; the implementer and window; ☒ Approved as requested; the CAB approver and today's date |
+| 3 | *(after A6 Systems is added)* Make the CAB approver the program's **ISSM** in A6 Systems, then repeat 1 on another request | ☒ ISSM in section 6 |
 | 4 | At CAB choose **Approved with conditions**, write the conditions in CAB notes, and Move | ☒ Approved with conditions; the conditions are printed |
 | 5 | Take an **Emergency** request through the ECAB | The form is attached when it moves to Implementation, with the ECAB decision and notes |
 | 6 | **Reject** a request at CAB | No form (the flow doesn't run) |
@@ -244,6 +244,21 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | 8 | A request with program **Other** | The form is attached; eMASS, acronym, status, ISSM and PM are blank |
 | 9 | A requester who isn't in the directory | **Get requester** shows as failed, but the run succeeds and the form is attached without their office |
 | 10 | Close the request | The archive folder contains the form with the other attachments |
+
+---
+
+## Adding A6 Systems later
+When the program details are known:
+1. Create the **A6 Systems** list and fill in one row per program (Portal-Changes.md, Step 1).
+2. In the flow, **between Program and System**, add **Get items** (SharePoint), renamed `Get system`:
+   - **Site Address:** your site
+   - **List Name:** **A6 Systems**
+   - **Filter Query:** type `Title eq '`, insert the expression `replace(outputs('Program'), '''', '''''')`, then type `'`
+   - **Top Count:** `1`
+3. Change **System › Inputs** to the expression `first(body('Get_system')?['value'])`.
+4. **Save**, then run tests 2 and 3 again.
+
+Nothing else changes. **Values** already reads eMASS, acronym, status, ISSM and PM from **System**.
 
 ---
 

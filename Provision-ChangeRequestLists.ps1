@@ -182,7 +182,7 @@ Add-FieldIfMissing $hist 'Comment'   Note
 Set-PnPField -List $hist -Identity 'Title' -Values @{ Title = 'CR Number' } | Out-Null
 
 # ---------------------------------------------------------------- A6 Systems
-# One row per A6 program (Title = the program name exactly as the app lists it).
+# ON HOLD (Dec 2026): not needed yet. One row per A6 program (Title = the program name exactly as the app lists it).
 # The CR form flow reads eMASS ID, acronym, ATO status, ISSM and PM from here.
 $sys = 'A6 Systems'
 Add-ListIfMissing $sys
