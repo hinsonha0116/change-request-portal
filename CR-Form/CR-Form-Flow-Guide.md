@@ -47,7 +47,7 @@ You can also edit the template in Word yourself: move text, restyle, or type a p
 | 1 | `{{SystemName}}` | A6 program |
 | 1 | `{{eMASS}}` · `{{SystemAcronym}}` · `{{AuthStatus}}` · `{{ISSM}}` · `{{ProgramManager}}` | From the program's row in **A6 Systems** |
 | 1 | `{{Originator}}` · `{{OriginatorContact}}` | Requested by, with office and job title from their profile · DSN and email |
-| 2 | `{{chkHardware}}` `{{chkSoftware}}` `{{chkFirmware}}` `{{chkNetwork}}` `{{chkArchitecture}}` `{{chkDocumentation}}` `{{chkPersonnel}}` `{{chkOther}}` · `{{OtherType}}` | The ticked **Change types** |
+| 2 | `{{chkHardware}}` `{{chkSoftware}}` `{{chkFirmware}}` `{{chkNetwork}}` `{{chkArchitecture}}` `{{chkDocumentation}}` `{{chkPersonnel}}` `{{chkOther}}` · `{{OtherType}}` | The Category and the ticked *Also affects* boxes |
 | 2 | `{{chkRoutine}}` `{{chkUrgent}}` `{{chkEmergency}}` | Emergency change type → Emergency; Priority 1 or 2 → Urgent; otherwise Routine |
 | 2 | `{{chkTempYes}}` `{{chkTempNo}}` · `{{TempWindow}}` | Temporary / test / demo, and its dates |
 | 2 | `{{chkPathTBC}}` `{{chkPathNSI}}` `{{chkPathSIA}}` `{{chkPathEmergency}}` | Requested path |
@@ -153,10 +153,10 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
   "ProgramManager": "@{coalesce(outputs('System')?['ProgramManager']?['DisplayName'], '')}",
   "Title": "@{body('Get_item')?['Title']}",
 
-  "chkHardware": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Hardware')}",
-  "chkSoftware": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Software')}",
+  "chkHardware": "@{or(contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Hardware'), equals(body('Get_item')?['Category']?['Value'], 'Hardware'))}",
+  "chkSoftware": "@{or(contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Software'), equals(body('Get_item')?['Category']?['Value'], 'Software'))}",
   "chkFirmware": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Firmware')}",
-  "chkNetwork": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Network')}",
+  "chkNetwork": "@{or(contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Network'), equals(body('Get_item')?['Category']?['Value'], 'Network'))}",
   "chkArchitecture": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Architecture')}",
   "chkDocumentation": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Documentation')}",
   "chkPersonnel": "@{contains(coalesce(body('Get_item')?['CRChangeTypes'], ''), 'Personnel')}",
