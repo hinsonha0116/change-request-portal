@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>@{replace(replace(replace(replace(coalesce(outputs('Values')?['CRNumber'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')} - CM-3 Change Request</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0.45in 0.5in 0.5in 0.5in; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 9pt; color: #000; margin: 0; }
+  .page { width: 7.5in; margin: 0 auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  td { border: 0.5pt solid #8FAADC; padding: 3px 5px; vertical-align: middle; word-wrap: break-word; }
+  .gap  { height: 7px; }
+  .gap2 { height: 4px; }
+  /* running header and footer (printed once, top and bottom) */
+  .runhead td, .runfoot td { border: none; padding: 0 0 4px 0; font-size: 7pt; color: #666666; }
+  .runhead .l { color: #1F4E79; font-weight: bold; }
+  .runfoot td { padding: 6px 0 0 0; }
+  .r { text-align: right; }
+  /* title bar */
+  .title td { background: #1F4E79; border-color: #1F4E79; color: #FFFFFF; text-align: center; }
+  .title .t1 { font-size: 18pt; font-weight: bold; padding: 6px 0 0 0; }
+  .title .t2 { font-size: 8pt; color: #D6E3F0; padding: 0 0 6px 0; }
+  .note td { background: #FFF2CC; color: #7B3F00; font-style: italic; font-size: 8pt; padding: 5px 8px; }
+  /* section header row */
+  .num { background: #1F4E79; border-color: #1F4E79; color: #FFFFFF; font-weight: bold; font-size: 11pt; text-align: center; }
+  .sec { background: #2E75B6; border-color: #2E75B6; color: #FFFFFF; font-weight: bold; font-size: 10pt; }
+  .sec span { font-weight: normal; font-size: 8pt; color: #D6E3F0; }
+  /* cells */
+  .lbl { background: #E8F0FE; color: #1F4E79; font-weight: bold; font-size: 8pt; }
+  .sub { background: #F2F2F2; color: #1F4E79; font-weight: bold; font-size: 8pt; }
+  .val { background: #FFFFFF; font-size: 9pt; }
+  .hdr { background: #2E75B6; color: #FFFFFF; font-weight: bold; font-size: 8pt; }
+  .hdrd { background: #1F4E79; color: #FFFFFF; font-weight: bold; font-size: 8pt; }
+  .from { background: #1F4E79; color: #FFFFFF; font-weight: bold; font-size: 8pt; vertical-align: top; }
+  .to   { background: #2E75B6; color: #FFFFFF; font-weight: bold; font-size: 8pt; vertical-align: top; }
+  .why  { background: #C45911; color: #FFFFFF; font-weight: bold; font-size: 8pt; vertical-align: top; }
+  .role { background: #E2EFDA; color: #1F4E79; font-weight: bold; font-size: 9pt; }
+  .c { text-align: center; }
+  .top { vertical-align: top; }
+  .foot td { background: #F2F2F2; color: #555555; font-style: italic; font-size: 7.5pt; padding: 5px 8px; }
+  .sp { display: inline-block; width: 1.6em; }
+</style></head>
+<body><div class="page">
+
+<table class="runhead"><tr><td class="l">CHANGE REQUEST (CM-3)</td><td class="r">Not an SIA &nbsp;·&nbsp; Not an implementation authorization</td></tr></table>
+
+<table class="title">
+  <tr><td class="t1">CHANGE REQUEST</td></tr>
+  <tr><td class="t2">Configuration Management &nbsp;·&nbsp; NIST SP 800-53 Rev 5 &nbsp;·&nbsp; CM-3 &nbsp;·&nbsp; Parent record only</td></tr>
+</table>
+<div class="gap2"></div>
+<table class="note"><tr><td>Requestor form. State specifically what you want changed. Open this CR first (assign CR-YYYY-NNN). Classify second. Complete the NSI or SIA third. Default path is SIA Required. Low impact is still impact. This form does not approve implementation.</td></tr></table>
+<div class="gap"></div>
+
+<!-- 1 IDENTIFICATION -->
+<table>
+  <colgroup><col style="width:5%"><col style="width:14.44%"><col style="width:30.56%"><col style="width:19.44%"><col style="width:30.56%"></colgroup>
+  <tr><td class="num">1</td><td class="sec" colspan="4">IDENTIFICATION<span> &nbsp; · &nbsp; Assign CR-YYYY-NNN when opened. Match the A665 system acronym.</span></td></tr>
+  <tr><td class="lbl" colspan="2">CR number</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CRNumber'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">Date opened</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['DateOpened'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl" colspan="2">System name</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['SystemName'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">eMASS / record</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['eMASS'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl" colspan="2">System acronym</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['SystemAcronym'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">Authorization status</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['AuthStatus'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl" colspan="2">Originator / office</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['Originator'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">Phone / email</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['OriginatorContact'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl" colspan="2">ISSM</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['ISSM'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">Program Manager</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['ProgramManager'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl" colspan="2">Title of request</td><td class="val" colspan="3">@{replace(replace(replace(replace(coalesce(outputs('Values')?['Title'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<div class="gap"></div>
+
+<!-- 2 TYPE AND PRIORITY -->
+<table>
+  <colgroup><col style="width:5%"><col style="width:20%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
+  <tr><td class="num">2</td><td class="sec" colspan="4">TYPE AND PRIORITY<span> &nbsp; · &nbsp; Select all types that apply. Select one priority.</span></td></tr>
+  <tr><td class="sub" colspan="5">Change type &nbsp;(select all that apply)</td></tr>
+  <tr><td class="val" colspan="2">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkHardware'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Hardware</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkSoftware'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Software / image</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkFirmware'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Firmware / IOS / OS</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkNetwork'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Network / PPS / interconnection</td></tr>
+  <tr><td class="val" colspan="2">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkArchitecture'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Architecture / boundary</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkDocumentation'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Documentation / policy</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkPersonnel'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Personnel / privilege</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkOther'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Other: @{replace(replace(replace(replace(coalesce(outputs('Values')?['OtherType'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<table>
+  <colgroup><col style="width:19.44%"><col style="width:30.56%"><col style="width:19.44%"><col style="width:30.56%"></colgroup>
+  <tr><td class="lbl">Priority (one)</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkRoutine'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Routine (Scheduled)</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkUrgent'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Urgent</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkEmergency'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Emergency / IAVA CAT I</td></tr>
+  <tr><td class="lbl">Temporary / test / demo?</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkTempYes'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Yes<span class="sp"></span><span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkTempNo'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;No</td><td class="lbl">If Yes — window</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['TempWindow'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl">Requested path</td><td class="val" colspan="3">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkPathTBC'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;To be classified (default)<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkPathNSI'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;NSI (zero-impact only)<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkPathSIA'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;SIA Required<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkPathEmergency'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Emergency / Expedited SIA</td></tr>
+</table>
+<div class="gap"></div>
+
+<!-- 3 FROM / TO / WHY -->
+<table>
+  <colgroup><col style="width:5%"><col style="width:20%"><col style="width:75%"></colgroup>
+  <tr><td class="num">3</td><td class="sec" colspan="2">THE REQUEST — FROM / TO / WHY<span> &nbsp; · &nbsp; Facts only. This is the change. Do not write the SIA here.</span></td></tr>
+  <tr style="height:0.76in"><td class="from" colspan="2">FROM &nbsp;(approved baseline)</td><td class="val top">@{replace(replace(replace(replace(coalesce(outputs('Values')?['From'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr style="height:0.76in"><td class="to" colspan="2">TO &nbsp;(proposed)</td><td class="val top">@{replace(replace(replace(replace(coalesce(outputs('Values')?['To'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr style="height:0.54in"><td class="why" colspan="2">WHY</td><td class="val top">@{replace(replace(replace(replace(coalesce(outputs('Values')?['Why'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<div class="gap"></div>
+
+<!-- 4 SCOPE -->
+<table>
+  <colgroup><col style="width:5%"><col style="width:25.56%"><col style="width:32.41%"><col style="width:37.03%"></colgroup>
+  <tr><td class="num">4</td><td class="sec" colspan="3">SCOPE — WHAT IS CHANGING<span> &nbsp; · &nbsp; Name the configuration item and the delta. Attach extra rows if needed.</span></td></tr>
+  <tr><td class="hdr c">#</td><td class="hdr">Configuration item</td><td class="hdr">Make / model / version (baseline)</td><td class="hdr">What will differ</td></tr>
+  <tr style="height:0.29in"><td class="val c">1</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CI1Name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CI1Baseline'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CI1Change'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr style="height:0.29in"><td class="val c">2</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CI2Name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CI2Baseline'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['CI2Change'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<table>
+  <colgroup><col style="width:30.56%"><col style="width:69.44%"></colgroup>
+  <tr style="height:0.36in"><td class="lbl">Other components / PPS / interfaces in scope</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['OtherScope'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<div class="gap"></div>
+
+<!-- 5 IMPLEMENTATION -->
+<table>
+  <colgroup><col style="width:5%"><col style="width:14.44%"><col style="width:30.56%"><col style="width:19.44%"><col style="width:30.56%"></colgroup>
+  <tr><td class="num">5</td><td class="sec" colspan="4">IMPLEMENTATION<span> &nbsp; · &nbsp; Named implementer must be an authorized privileged user (CM-5). This CR does not authorize the work.</span></td></tr>
+  <tr><td class="lbl" colspan="2">Implementer (CM-5)</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['Implementer'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">Organization / role</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['ImplementerOrg'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr><td class="lbl" colspan="2">Window begin</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['WindowBegin'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="lbl">Window complete</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['WindowEnd'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+  <tr style="height:0.39in"><td class="lbl" colspan="2">Rollback / back-out</td><td class="val" colspan="3">@{replace(replace(replace(replace(coalesce(outputs('Values')?['Rollback'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<div class="gap"></div>
+
+<!-- 6 APPROVAL -->
+<table>
+  <colgroup><col style="width:5%"><col style="width:20.93%"><col style="width:37.04%"><col style="width:18.52%"><col style="width:18.51%"></colgroup>
+  <tr><td class="num">6</td><td class="sec" colspan="4">APPROVAL<span> &nbsp; · &nbsp; Originator submits. ISSM or Program Manager approves the request. CM-4 acceptance is the signature on the NSI or SIA.</span></td></tr>
+  <tr><td class="hdrd" colspan="2">Role</td><td class="hdrd">Name / signature</td><td class="hdrd">Date</td><td class="hdrd">Action</td></tr>
+  <tr style="height:0.33in"><td class="role" colspan="2">Originator</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['OriginatorName'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['SubmittedDate'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">Submit</td></tr>
+  <tr style="height:0.36in"><td class="role" colspan="2">Approver &nbsp;(select one)</td><td class="val">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkApproverISSM'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;ISSM<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkApproverPM'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Program Manager<span class="sp"></span>@{replace(replace(replace(replace(coalesce(outputs('Values')?['ApproverName'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">@{replace(replace(replace(replace(coalesce(outputs('Values')?['ApprovedDate'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td><td class="val">Approve request</td></tr>
+  <tr><td class="lbl" colspan="2">Disposition (one)</td><td class="val" colspan="3">@{if(equals(toLower(string(coalesce(outputs('Values')?['chkApproved'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Approved as requested<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkApprovedConditions'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Approved with conditions<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkDisapproved'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Disapproved<span class="sp"></span>@{if(equals(toLower(string(coalesce(outputs('Values')?['chkHold'], ''))), 'true'), '&#9746;', '&#9744;')} &nbsp;Hold — insufficient information</td></tr>
+  <tr style="height:0.39in"><td class="lbl" colspan="2">Conditions / justification</td><td class="val" colspan="3">@{replace(replace(replace(replace(coalesce(outputs('Values')?['Conditions'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br>')}</td></tr>
+</table>
+<div class="gap2"></div>
+<table class="foot"><tr><td>This template is the CM-3 parent record for ISSM or Program Manager review. It does not approve implementation. Implementation is authorized only after the required NSI or SIA signatures (CM-4) and, when the CM Plan requires it, CCB disposition.</td></tr></table>
+
+<table class="runfoot"><tr><td>Parent CM-3 record &nbsp;·&nbsp; ISSM / PM review &nbsp;·&nbsp; CM-4 lives on the signed NSI or SIA</td><td class="r">Generated by the Change Request Portal</td></tr></table>
+
+</div></body></html>

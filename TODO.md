@@ -11,7 +11,7 @@
 
 - [ ] Fill in the **A6 Systems** list rows (eMASS, ATO status, ISSM, PM) for every program
 - [ ] Portal changes from [Portal-Changes.md](CR-Form/Portal-Changes.md): new fields, implementer before CAB, *Approved with conditions* and *Hold*
-- [ ] Upload the template, add the Office Script and run the Step 3 test in [CR-Form-Flow-Guide.md](CR-Form/CR-Form-Flow-Guide.md)
+- [ ] Office Scripts is not showing (Automate tab missing, 9 Dec 2026): ask the admin, or use **Option A** (PDF copy, 4e) in [CR-Form-Flow-Guide.md](CR-Form/CR-Form-Flow-Guide.md)
 - [ ] Build the **Change Request – CR form** flow and run its tests
 
 ## Change archive ([Change-Archive-Guide.md](Change-Archive-Guide.md))

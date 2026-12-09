@@ -1,19 +1,24 @@
 # CM-3 Change Request form: filled in automatically after CAB approval
 
-When the CAB (or, for an Emergency change, the ECAB) approves a change and it moves on, a flow fills in the official **CM-3 Change Request** Word form from the request and attaches it to the request as a .docx.
+When the CAB (or, for an Emergency change, the ECAB) approves a change and it moves on, a flow fills in the official **CM-3 Change Request** form from the request and attaches it to the request, as a Word file or as a PDF (Option A).
 
-- **Who sees it:** anyone who opens the request. It's in **Attachments**, named e.g. *CR-2026-005 - CM-3 Change Request 2026-12-04 1432.docx*.
+- **Who sees it:** anyone who opens the request. It's in **Attachments**, named e.g. *CR-2026-005 - CM-3 Change Request 2026-12-04 1432.docx* (or *.pdf*).
 - **When:** each time a request moves out of the CAB or ECAB to its next stage. If a change is sent back and approved again, a new form is attached next to the old one, with its own date and time.
 - **Rejected changes** don't get one.
 - **Archive:** the form is an attachment, so the archive flow files it with the others when the change closes.
 
-**No Premium needed.** Power Automate's own *Populate a Microsoft Word template* is Premium, so this uses two standard pieces instead:
-1. **The template** has `{{placeholders}}` where the values go.
-2. **An Office Script**, run by Excel Online's **Run script** (standard), fills the placeholders and builds the finished .docx.
+**No Premium needed.** Power Automate's own *Populate a Microsoft Word template* is Premium, so there are two ways to build the file, and the flow is the same up to the last few actions:
 
-**Before you start:**
-- **The portal changes** in [Portal-Changes.md](Portal-Changes.md): the extra fields, the A6 Systems list, and assignees before the CAB.
-- **Office Scripts** turned on. You've checked this already: Excel for the web shows **Automate › New Script**.
+| | **Word form (.docx)**, Steps 1–3 and 4d | **Option A: PDF copy**, 4e |
+|---|---|---|
+| What's attached | The real CM-3 Word template, filled in | A PDF laid out like the template, with the same sections, colours and wording |
+| How | The template has `{{placeholders}}`. An **Office Script**, run by Excel Online's **Run script**, fills them in and builds the .docx | The flow builds the form as a web page ([CR-Form-Report.html](CR-Form-Report.html)), and OneDrive's **Convert file** turns it into a PDF, the same way as the archive PDF |
+| Needs | **Office Scripts** turned on (Excel for the web shows **Automate**) | Nothing extra |
+| Differences | None, it's the template | The page header and footer print once rather than on every page, there are no page numbers, and spacing may differ slightly. See [CR-Form-Preview.html](CR-Form-Preview.html) for a sample |
+
+**If Excel for the web doesn't show Automate,** use Option A: skip Steps 1–3, build 4a–4c, then 4e instead of 4d.
+
+**Before you start:** the portal changes in [Portal-Changes.md](Portal-Changes.md): the extra fields, the A6 Systems list, and assignees before the CAB.
 
 **Time:** about 2 hours.
 
@@ -208,7 +213,8 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 - **Signatures** aren't filled in. The form gets the names and dates, and is signed afterwards where your process needs it.
 - **If a value is wrong or blank,** open **Get item › Show raw outputs** and check the column's internal name, as for A6 program.
 
-### 4d. Build the form and attach it
+### 4d. Build the Word form and attach it
+*Skip this if you use Option A (4e).*
 
 | # | Action | Rename to | Settings |
 |---|---|---|---|
@@ -219,13 +225,40 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 **Save.** The whole flow:
 > Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Values → Get template → Run script → Attach form
 
+### 4e. Option A: build a PDF copy and attach it
+*Use this instead of 4d when Office Scripts isn't available. Steps 1–3 aren't needed.*
+
+**Check first:** OneDrive's **Convert file** must be available in your cloud. It's the same action the archive flow uses, so if the archive PDF works, this will too.
+
+1. **The form as a web page.** Add a **Compose** after **Values**, rename it `Report HTML`, and paste in the whole of [CR-Form-Report.html](CR-Form-Report.html) as **Inputs**, as it is, not as an expression.
+   - It's the layout of [CR-Form-Preview.html](CR-Form-Preview.html), with each sample value replaced by an `@{…}` that reads from **Values**.
+   - Text values have `&`, `<` and `>` made safe for HTML, and line breaks kept.
+   - Each box becomes ☒ when its value is true, and ☐ otherwise.
+2. **Convert it and attach it:**
+
+   | # | Action | Rename to | Settings |
+   |---|---|---|---|
+   | 1 | **Create file** (OneDrive for Business) | `Save temp HTML` | **Folder Path:** `/CRFormTemp` · **File Name:** `concat(outputs('CRNumber'), '.html')` *(expression)* · **File Content:** the **Outputs** of `Report HTML` |
+   | 2 | **Convert file** (OneDrive for Business) | `Convert to PDF` | **File:** `body('Save_temp_HTML')?['Id']` *(expression)* · **Target type:** **PDF** |
+   | 3 | **Add attachment** (SharePoint) | `Attach form` | Your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** type `@{outputs('CRNumber')} - CM-3 Change Request @{convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd HHmm')}.pdf`, entering the two `@{…}` parts as expressions · **File Content:** **File content** from `Convert to PDF` |
+   | 4 | **Delete file** (OneDrive for Business) | `Delete temp HTML` | **File:** `body('Save_temp_HTML')?['Id']` *(expression)* |
+
+   The `/CRFormTemp` folder in your OneDrive is created on the first run. Only the temporary web page goes there, and it's deleted straight away.
+
+**Save.** The whole flow with Option A:
+> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Values → Report HTML → Save temp HTML → Convert to PDF → Attach form → Delete temp HTML
+
+> **If Convert file isn't available** either, skip actions 1, 2 and 4. In **Attach form**, end the file name in `.html` instead of `.pdf`, and use the **Outputs** of `Report HTML` as the File Content. The form is then a web page attached to the request. It opens in any browser, and can be printed to PDF from there.
+
+**If the template changes,** update **Report HTML** to match, for example new wording or a new row. Check how it looks first by making the same change in CR-Form-Preview.html and opening it in a browser.
+
 ---
 
 ## Step 5 — Tests
 
 | # | Do this | Expect |
 |---|---|---|
-| 1 | Take a **Normal Hardware** request with a CAB approver and assignees through the CAB: decision **Approved**, then **Move** | The flow runs once. The request gets *CR-… - CM-3 Change Request ….docx* under Attachments |
+| 1 | Take a **Normal Hardware** request with a CAB approver and assignees through the CAB: decision **Approved**, then **Move** | The flow runs once. The request gets *CR-… - CM-3 Change Request ….docx* (or *.pdf* with Option A) under Attachments |
 | 2 | Open the form | Section 1 has the A6 Systems details; ☒ for the ticked change types; ☒ Routine/Urgent/Emergency to match; From/To/Why filled; the hardware row in Scope; the implementer and window; ☒ Approved as requested; the CAB approver and today's date |
 | 3 | Make the CAB approver the program's **ISSM** in A6 Systems, then repeat 1 on another request | ☒ ISSM in section 6 |
 | 4 | At CAB choose **Approved with conditions**, write the conditions in CAB notes, and Move | ☒ Approved with conditions; the conditions are printed |
@@ -235,6 +268,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | 8 | A request with program **Other** | The form is attached; eMASS, acronym, status, ISSM and PM are blank |
 | 9 | A requester who isn't in the directory | **Get requester** shows as failed, but the run succeeds and the form is attached without their office |
 | 10 | Close the request | The archive folder contains the form with the other attachments |
+| 11 | *(Option A)* Open the PDF next to CR-Form-Preview.html | Same layout and colours; your request's values in place of the samples; *&* and *<* in a description show as typed; line breaks kept |
 
 ---
 
@@ -252,3 +286,6 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | Section 1 system details are blank | No **A6 Systems** row whose System name matches the program exactly | Add the row or fix its spelling. Compare with **Program** in the run |
 | **Attach form** fails: *already exists* | Two runs in the same minute | Run it again. The time in the name makes it unique |
 | The app says the item was *changed by another user* right after a move | The flow attached the form while the request was open | Go back to the board and open the request again |
+| *(Option A)* **Convert to PDF** fails or isn't offered | Convert file isn't available in your cloud, or the file isn't in OneDrive | Use the HTML fallback at the end of 4e |
+| *(Option A)* The PDF shows `@{…}` or *outputs(…)* text | **Report HTML** was pasted as an expression, or part of it was cut off | Paste the whole of CR-Form-Report.html into Inputs again, as plain text |
+| *(Option A)* A box shows ☐ when it should be ☒ | That value in **Values** isn't true | Check **Values** in the run (Show raw outputs). The same fixes apply as for the Word form |

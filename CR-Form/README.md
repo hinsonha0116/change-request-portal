@@ -1,6 +1,6 @@
 # CM-3 Change Request form
 
-When the CAB (or ECAB) approves a change, the official **CM-3 Change Request** Word form is filled in from the request and attached to it. It doesn't need Premium: an Office Script builds the .docx.
+When the CAB (or ECAB) approves a change, the official **CM-3 Change Request** form is filled in from the request and attached to it, without Premium: as the Word form (built by an Office Script) or, if Office Scripts isn't available, as a PDF copy (Option A).
 
 **Build it in this order:**
 1. **[Portal-Changes.md](Portal-Changes.md):** the fields the form needs, the **A6 Systems** list, assignees picked before the CAB, and *Approved with conditions* and *Hold* as board decisions.
@@ -12,4 +12,6 @@ When the CAB (or ECAB) approves a change, the official **CM-3 Change Request** W
 | [CR-Form-Flow-Guide.md](CR-Form-Flow-Guide.md) | Template, Office Script and the **Change Request – CR form** flow, with tests and troubleshooting |
 | [CR-Template.docx](CR-Template.docx) | The CM-3 template with `{{placeholders}}`. Upload it to **Change Templates** on the site |
 | [Fill-CR-Template.ts](Fill-CR-Template.ts) | The Office Script (*Fill CR template*) that fills the placeholders and returns the .docx |
+| [CR-Form-Report.html](CR-Form-Report.html) | **Option A:** the form as a web page, with `@{…}` values for the flow's **Report HTML** step. Converted to PDF when Office Scripts isn't available |
+| [CR-Form-Preview.html](CR-Form-Preview.html) | The Option A layout filled with sample values. Open it in a browser to see how the PDF will look |
 | [Build-CRTemplatePlaceholders.ps1](Build-CRTemplatePlaceholders.ps1) | Adds the placeholders to a new version of the official template |
