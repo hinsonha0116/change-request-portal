@@ -123,14 +123,19 @@ Category is already required, and its box ticks itself, so every request has at 
    - **Baseline:** **Visible** `true`.
    - **CRChangeTypeOther:** **Visible** `chkCT8.Value`.
 3. **DisplayMode:** `If(varCR.Stage.Value = "Requested", DisplayMode.Edit, DisplayMode.View)`, as for the other request fields.
-4. **Tick boxes in the Category card:** the same label and 8 check boxes as Step 3, item 5, named `lblAlsoAffectsDetail` and `chkCT1` to `chkCT8`. Position the label under `drpCategoryDetail` instead of `drpCategory`, and leave out **Reset**. The other differences:
+4. **Tick boxes in the Category card:** the same label and 8 check boxes as Step 3, item 5, named `lblAlsoAffectsDetail` and `chkCT1` to `chkCT8`. Leave out **Reset**. The other differences:
 
-   | Box | Default | DisplayMode |
-   |---|---|---|
-   | 1, 2, 4 | `Index(CRChangeTypeChoices, n).Value in Split(Coalesce(ThisItem.CRChangeTypes, ""), "; ") \|\| Coalesce(drpCategoryDetail.Selected.Value, ThisItem.Category.Value) = "Hardware"` | `If(Coalesce(drpCategoryDetail.Selected.Value, ThisItem.Category.Value) = "Hardware", DisplayMode.Disabled, Parent.DisplayMode)` |
-   | 3, 5, 6, 7, 8 | `Index(CRChangeTypeChoices, n).Value in Split(Coalesce(ThisItem.CRChangeTypes, ""), "; ")` | `Parent.DisplayMode` |
+   - **`lblAlsoAffectsDetail` › Y:** `DataCardKeyN.Y + DataCardKeyN.Height + FormValueHeight + 6` *(the card's title label)*. This puts it under the category value, whatever that control is called.
+   - **The boxes:**
+
+     | Box | Default | DisplayMode |
+     |---|---|---|
+     | 1, 2, 4 | `Index(CRChangeTypeChoices, n).Value in Split(Coalesce(ThisItem.CRChangeTypes, ""), "; ") \|\| ThisItem.Category.Value = "Hardware"` | `If(ThisItem.Category.Value = "Hardware", DisplayMode.Disabled, Parent.DisplayMode)` |
+     | 3, 5, 6, 7, 8 | `Index(CRChangeTypeChoices, n).Value in Split(Coalesce(ThisItem.CRChangeTypes, ""), "; ")` | `Parent.DisplayMode` |
 
    Again use `"Software"` on box 2 and `"Network"` on box 4. Requests made before this update have no CRChangeTypes, so they show just their category's box ticked.
+
+   `ThisItem.Category.Value` is the **saved** category. If someone changes the category on the detail screen in *Requested*, the locked box follows after **Save changes**. To have it follow straight away, use the name of the drop-down in your Category card instead: select it in the Tree view and use `Coalesce(YourDropDownName.Selected.Value, ThisItem.Category.Value)` in place of `ThisItem.Category.Value`.
 
    The hidden **CRChangeTypes** card's **Update** is the Step 3 formula with `chkCT…` instead of `chkNewCT…`. Set the **Category card › Height** to `chkCT8.Y + chkCT8.Height + 6`. When the card is read-only, the boxes show greyed out but still ticked.
 
