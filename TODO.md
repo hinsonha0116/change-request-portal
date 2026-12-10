@@ -7,6 +7,13 @@
 - [x] **Parts 1–7** of the updates document: change-type help, "Other" A6 program, several assignees, Emergency CAB route, History line for every field change, software/hardware details with the CMDB tasker ([CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md)), CAB and Authority approvers
 - [ ] Fold Parts 1–7 into the build guide and the CM user guide (steps in `git show bb12b98:DetailScreen-Fixes.md`)
 
+## Scope table ([Scope-Table-Updates.md](Scope-Table-Updates.md))
+
+- [ ] Build Steps 1–8: ScopeItems column, the table on New Request and the detail screen, change log, and the four flows
+- [ ] Copy open requests' software and hardware details into the table (Step 9a), then run the tests (Step 10)
+- [ ] Later: delete the seven old columns (Step 9b)
+- [ ] Update the submitter's and CM user guides and their screen pictures (ask Claude)
+
 ## CM-3 Change Request form ([CR-Form/](CR-Form/README.md))
 
 - [ ] Fill in the **A6 Systems** list rows (eMASS, ATO status, ISSM, PM) for every program

@@ -63,13 +63,10 @@ $map = @(
     @('[What is currently authorized', '{{From}}'),
     @('[What will be different after implementation', '{{To}}'),
     @('[IAVA / sustainment', '{{Why}}'),
-    # 4 Scope
-    @('[CI name]', '{{CI1Name}}'),
-    @('[Make / model / version / FW family]', '{{CI1Baseline}}'),
-    @('[What will differ]', '{{CI1Change}}'),
-    @('[CI name or N/A]', '{{CI2Name}}'),
-    @('[Make / model / version / FW family]', '{{CI2Baseline}}'),
-    @('[What will differ]', '{{CI2Change}}'),
+    # 4 Scope: one row, repeated by the script for each scope item (row 2 is removed below)
+    @('[CI name]', '{{Scope.Item}}'),
+    @('[Make / model / version / FW family]', '{{Scope.Baseline}}'),
+    @('[What will differ]', '{{Scope.Change}}'),
     @('[None, or name the far-end system', '{{OtherScope}}'),
     # 5 Implementation
     @('[Name — authorized privileged user per CM Plan]', '{{Implementer}}'),
@@ -103,6 +100,10 @@ try {
     $ns = New-Object Xml.XmlNamespaceManager($xml.NameTable)
     $W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
     $ns.AddNamespace('w', $W)
+    # Scope: drop the second item row ("[CI name or N/A]"); the script repeats the first
+    foreach ($tr in @($xml.SelectNodes('//w:body//w:tr', $ns))) {
+        if ($tr.InnerText.Contains('[CI name or N/A]')) { [void]$tr.ParentNode.RemoveChild($tr) }
+    }
     $paras = @($xml.SelectNodes('//w:body//w:p', $ns))
 
     # Paragraph text, with each character traced back to its w:t node, so a
@@ -161,6 +162,14 @@ try {
                 $col = $rPr.SelectSingleNode('w:color', $ns); if ($col) { [void]$col.SetAttribute('val', $W, '000000') }
             }
         }
+    }
+
+    # Scope: number the repeated row ("1" in its first cell becomes {{Scope.No}})
+    foreach ($tr in @($xml.SelectNodes('//w:body//w:tr', $ns))) {
+        if (-not $tr.InnerText.Contains('{{Scope.Item}}')) { continue }
+        $num = $tr.SelectSingleNode('w:tc[1]//w:t', $ns)
+        if ($num -and $num.InnerText.Trim() -eq '1') { $num.InnerText = '{{Scope.No}}' }
+        else { $missing += 'the "1" in the first Scope row' }
     }
 
     $leftBoxes = @($xml.SelectNodes('//w:body//w:t', $ns) | Where-Object { $_.InnerText.Contains([string]$box) }).Count

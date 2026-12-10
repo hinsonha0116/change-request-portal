@@ -9,7 +9,7 @@ When the CAB (or ECAB) approves a change, a flow fills in the official **CM-3 Ch
 | **1 Identification** | CR number, created date, title, requester name/DSN/email (as now). Office and role come from the requester's directory profile. **eMASS ID, acronym, authorization status, ISSM and Program Manager** come from a new **A6 Systems** list, one row per program |
 | **2 Type and priority** | **Change types:** the Category, plus *Also affects* tick boxes in the same card (`CRChangeTypes`). **Priority:** Emergency change type → *Emergency / IAVA CAT I*; Priority 1 or 2 → *Urgent*; otherwise *Routine*. **Temporary / test / demo** and **Requested path:** not used, left blank to fill in by hand |
 | **3 From / To / Why** | **From:** new `Baseline` field. **To:** Description. **Why:** Justification |
-| **4 Scope** | The software/hardware fields (row 1, row 2 *N/A*). **Other components / PPS / interfaces:** Affected systems |
+| **4 Scope** | One row per item in the request's **Scope** table ([Scope-Table-Updates.md](../Scope-Table-Updates.md)). **Other components / PPS / interfaces:** Affected systems, shown under that name in the app |
 | **5 Implementation** | **Implementer:** the Assignees, who are now picked **before the CAB**. Office and role come from the first assignee's directory profile. **Window:** Planned start and end. **Rollback / back-out:** points to the Rollback Plan attached to the request |
 | **6 Approval** | Originator and date submitted. **Approver:** the CAB approver, with *ISSM* or *Program Manager* ticked when they're that system's ISSM or PM. **Disposition:** the CAB (or ECAB) decision, which gets two new options, *Approved with conditions* and *Hold*. **Conditions:** the CAB (or ECAB) notes |
 

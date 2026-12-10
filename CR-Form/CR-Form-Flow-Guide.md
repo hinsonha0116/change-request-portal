@@ -20,6 +20,8 @@ When the CAB (or, for an Emergency change, the ECAB) approves a change and it mo
 
 **Before you start:** the portal changes in [Portal-Changes.md](Portal-Changes.md): the extra fields, the A6 Systems list, and assignees before the CAB.
 
+> **Scope table:** the template, script and Option A page in this folder now repeat section 4's row once per item from the request's **Scope** table. Build the flow as below, with the changes in Step 8 of [Scope-Table-Updates.md](../Scope-Table-Updates.md): a `Scope list` step, a `"Scope"` value in place of the six `CI…` values (and in 1c, `{{Scope.No}}`, `{{Scope.Item}}`, `{{Scope.Baseline}}`, `{{Scope.Change}}` in place of `{{CI1…}}`/`{{CI2…}}`), and for Option A a `Scope rows` step.
+
 **Time:** about 2 hours.
 
 ---

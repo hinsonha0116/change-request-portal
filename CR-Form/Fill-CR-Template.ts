@@ -15,6 +15,10 @@
  * Placeholder rules
  *   {{Name}}     replaced with values.Name; line breaks are kept; missing → blank
  *   {{chkName}}  ☒ when values.chkName is true (or "true", "Yes", 1), otherwise ☐
+ *   {{List.Field}}  in a table row: the row is repeated once per item of
+ *                values.List, a JSON array as text, e.g.
+ *                "Scope": "[{\"Item\": \"Cisco 9300\", \"Baseline\": \"IOS 17.3\"}]".
+ *                {{List.No}} numbers the rows. No items → one blank row.
  *   A placeholder Word has split across formatting runs still works.
  */
 function main(workbook: ExcelScript.Workbook, templateBase64: string, valuesJson: string): string {
@@ -35,6 +39,26 @@ function fillXml(xml: string, values: { [key: string]: string | number | boolean
   // Rejoin placeholders that Word split across runs: drop the tags inside {{ ... }}
   xml = xml.replace(/\{(?:<[^>]*>)*\{(?:[^{}<]|<[^>]*>)*?\}(?:<[^>]*>)*\}/g,
     (m: string) => m.replace(/<[^>]*>/g, ""));
+
+  // Repeat each table row holding {{List.Field}} placeholders once per item in values.List
+  xml = xml.replace(/<w:tr[ >](?:(?!<\/w:tr>)[\s\S])*<\/w:tr>/g, (row: string) => {
+    const m = /\{\{\s*([A-Za-z0-9_]+)\.[A-Za-z0-9_]+\s*\}\}/.exec(row);
+    if (!m) return row;
+    const list = m[1];
+    const v = values[list];
+    let items: { [key: string]: string | number | boolean | null }[] = [];
+    if (typeof v === "string" && v.trim() !== "") {
+      const parsed = JSON.parse(v) as { [key: string]: string | number | boolean | null }[];
+      if (Array.isArray(parsed)) items = parsed;
+    }
+    const empty = items.length === 0;
+    if (empty) items = [{}];   // keep one blank row
+    const field = new RegExp("\\{\\{\\s*" + list + "\\.([A-Za-z0-9_]+)\\s*\\}\\}", "g");
+    return items.map((item, i) => row.replace(field, (p: string, name: string) => {
+      const fv = item[name] !== undefined ? item[name] : (name === "No" && !empty ? i + 1 : null);
+      return fv === undefined || fv === null ? "" : toWordText(String(fv));
+    })).join("");
+  });
 
   xml = xml.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (m: string, key: string) => {
     const v = values[key];

@@ -15,4 +15,6 @@ They still need folding into the [build guide](Change-Request-PowerApp-Guide.md)
 
 The CM-3 Change Request form is its own update, in [CR-Form/](CR-Form/README.md).
 
+The Scope table, which replaces Part 6's software and hardware fields, is its own update too: [Scope-Table-Updates.md](Scope-Table-Updates.md).
+
 New updates go here as Parts.

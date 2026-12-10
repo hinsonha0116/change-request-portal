@@ -25,6 +25,7 @@ Standard changes go straight from Requested to Implementation, then Close. Emerg
 | [DetailScreen-Fixes.md](DetailScreen-Fixes.md) | App updates not yet in the build guide. Parts 1–7 are built and waiting to be folded in (see the file for where their steps are) |
 | [Change-Archive-Guide.md](Change-Archive-Guide.md) | Archive flow: when a change closes, a PDF of the whole record plus its attachments is filed in a SharePoint library by program, year, month and CR |
 | [Archive-Flow-Fixes.md](Archive-Flow-Fixes.md) | Checklist of fixes for the original archive flow, found while testing the manual copy |
+| [Scope-Table-Updates.md](Scope-Table-Updates.md) | Replaces the software and hardware fields with a Scope table of any number of configuration items, for the CM-3 form's section 4, the CMDB tasker and the archive |
 | [CMDB-Tasker-Flow-Guide.md](CMDB-Tasker-Flow-Guide.md) | Separate flow that emails the HW or SW managers to update the CMDB when a change is completed (update Part 6g) |
 | [CR-Form/](CR-Form/README.md) | The CM-3 Change Request form, filled in and attached when the CAB approves, without Premium: portal changes, the flow, the Office Script and the template tools |
 | [Forward-Schedule-of-Change.md](Forward-Schedule-of-Change.md) | Step-by-step build of the Schedule screen: a month calendar of planned changes with clash warnings and a day panel |

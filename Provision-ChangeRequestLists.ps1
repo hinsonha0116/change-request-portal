@@ -114,18 +114,13 @@ Add-FieldIfMissing $cr 'Assignee'           UserMulti   # one or more implemente
 Add-FieldIfMissing $cr 'ImpactDetails'      Note
 Add-FieldIfMissing $cr 'Justification'      Note
 Add-FieldIfMissing $cr 'Location'           Text
-Add-FieldIfMissing $cr 'AffectedSystems'    Text
+Add-FieldIfMissing $cr 'AffectedSystems'    Text       # shown as "Other components / PPS / interfaces"
 Add-FieldIfMissing $cr 'OutageExpected'     Boolean  -Default '0'   # Yes/No, defaults to No
 Add-FieldIfMissing $cr 'OutageDuration'     Text
 
-# Configuration items, by category (Software or Hardware), for the CMDB tasker
-Add-FieldIfMissing $cr 'SoftwareName'       Text
-Add-FieldIfMissing $cr 'CurrentVersion'     Text
-Add-FieldIfMissing $cr 'NewVersion'         Text
-Add-FieldIfMissing $cr 'HardwareMake'       Text
-Add-FieldIfMissing $cr 'HardwareModel'      Text
-Add-FieldIfMissing $cr 'SerialNumbers'      Note       # one per line
-Add-FieldIfMissing $cr 'NewSerialNumbers'   Note       # replacements, one per line
+# Scope: the configuration items being changed, one row each, for the CM-3 form and the CMDB tasker.
+# Saved by the app as JSON: [{"Item": "...", "Baseline": "...", "Change": "..."}, ...]
+Add-FieldIfMissing $cr 'ScopeItems'         Note
 Add-FieldIfMissing $cr 'CMDBUpdated'        Boolean  -Default '0'   # ticked once the HW or SW managers have updated the CMDB
 
 # CM-3 Change Request form (see CR-Form/CR-Form-Flow-Guide.md)
