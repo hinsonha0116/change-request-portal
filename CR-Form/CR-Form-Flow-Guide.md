@@ -123,7 +123,7 @@ Add these actions in order. **Rename each one exactly as shown** (**⋯ › Rena
 | 2 | **Get item** (SharePoint) | `Get item` | Your site · **Change Requests** · Id: `outputs('RequestID')` *(expression)* |
 | 3 | **Compose** | `CRNumber` | `coalesce(body('Get_item')?['CRNumber'], concat('CR-', formatNumber(int(outputs('RequestID')), '00000')))` *(expression)* |
 | 4 | **Compose** | `Program` | `coalesce(body('Get_item')?['A6Program_x002c__x0020_DSN_x002c'], '')` *(expression)* |
-| 5 | **Get items** (SharePoint) | `Get system` | Your site · **A6 Systems** · **Filter Query:** type `Title eq '`, insert the expression `replace(outputs('Program'), '''', '''''')`, then type `'` · **Top Count:** `1` |
+| 5 | **Get items** (SharePoint) | `Get system` | Your site · **A6 Systems** · **Filter Query:** `concat('Title eq ''', replace(outputs('Program'), '''', ''''''), '''')` *(expression: it must show as one token, not as text)* · **Top Count:** `1` |
 | 6 | **Compose** | `System` | `first(body('Get_system')?['value'])` *(expression)* |
 | 7 | **Compose** | `Assignee list` | see below |
 | 8 | **Select** | `Implementer names` | **From:** `outputs('Assignee_list')` *(expression)* · click the **Map** switch to text mode · **Map:** `item()?['DisplayName']` *(expression)* |
@@ -133,6 +133,16 @@ Add these actions in order. **Rename each one exactly as shown** (**⋯ › Rena
 | 12 | **Compose** | `Board notes` | `if(equals(triggerBody()?['FromStage'], 'Emergency CAB'), coalesce(body('Get_item')?['ECABNotes'], ''), coalesce(body('Get_item')?['CABNotes'], ''))` *(expression)* |
 | 13 | **Get attachments** (SharePoint) | `Get attachments` | Your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* |
 | 14 | **Filter array** | `Rollback files` | **From:** `body('Get_attachments')` *(expression)* · click **Edit in advanced mode** and paste `@contains(toLower(item()?['DisplayName']), 'rollback')` |
+| 15 | **Compose** | `Form name` | see below |
+| 16 | **Filter array** | `Old forms` | **From:** `body('Get_attachments')` *(expression)* · click **Edit in advanced mode** and paste `@and(startsWith(toLower(item()?['DisplayName']), toLower(concat(outputs('CRNumber'), ' - CM-3'))), or(endsWith(toLower(item()?['DisplayName']), '.pdf'), endsWith(toLower(item()?['DisplayName']), '.docx')))` |
+
+**`Form name` › Inputs** *(expression)*:
+```
+concat(outputs('CRNumber'), ' - CM-3 - ', trim(take(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(coalesce(body('Get_item')?['Title'], 'Untitled'), '\', '-'), '/', '-'), ':', '-'), '*', ''), '?', ''), '"', ''), '<', ''), '>', ''), '|', '-'), '#', ''), '%', ''), 100)))
+```
+This is the attachment's name without its extension: *CR-2026-012 - CM-3 - Replace core switch firmware*. Characters SharePoint doesn't allow in file names are changed or removed (`\ / : |` become `-`; `* ? " < > # %` are dropped), and the title is cut to 100 characters.
+
+**`Old forms`** finds any form already attached to this request, for example from an earlier pass through the CAB. It matches every attachment whose name starts with the CR number and *- CM-3* and ends in *.pdf* or *.docx*, so it also catches a form made before the title was changed, or one with the older *CM-3 Change Request* name. The **Remove old forms** step in 4d or 4e deletes them just before the new form is attached.
 
 **`Assignee list` › Inputs** *(expression)*. This works whether **Assignee** holds one person or several:
 ```
@@ -220,10 +230,11 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 |---|---|---|---|
 | 1 | **Get file content using path** (SharePoint) | `Get template` | Your site · **File Path:** browse to `Change Templates/CR-Template.docx` |
 | 2 | **Run script** (Excel Online (Business)) | `Run script` | **Location:** your site · **Document Library:** Documents · **File:** `Change Templates/CR Form Generator.xlsx` · **Script:** `Fill CR template` · **templateBase64:** `body('Get_template')?['$content']` *(expression)* · **valuesJson:** `string(outputs('Values'))` *(expression)* |
-| 3 | **Add attachment** (SharePoint) | `Attach form` | Your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** type `@{outputs('CRNumber')} - CM-3 Change Request @{convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd HHmm')}.docx`, entering the two `@{…}` parts as expressions · **File Content:** `base64ToBinary(body('Run_script')?['result'])` *(expression)* |
+| 3 | **Apply to each** (Control) | `Remove old forms` | **Select an output from previous steps:** `body('Old_forms')` *(expression)* · inside it, add **Delete attachment** (SharePoint), rename it `Delete old form`: your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Identifier:** `item()?['Id']` *(expression)* |
+| 4 | **Add attachment** (SharePoint) | `Attach form` | Add it **below** the loop, not inside it · your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** `concat(outputs('Form_name'), '.docx')` *(expression)* · **File Content:** `base64ToBinary(body('Run_script')?['result'])` *(expression)* |
 
 **Save.** The whole flow:
-> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Values → Get template → Run script → Attach form
+> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Form name → Old forms → Values → Get template → Run script → Remove old forms (Delete old form) → Attach form
 
 ### 4e. Option A: build a PDF copy and attach it
 *Use this instead of 4d when Office Scripts isn't available. Steps 1–3 aren't needed.*
@@ -240,15 +251,18 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
    |---|---|---|---|
    | 1 | **Create file** (OneDrive for Business) | `Save temp HTML` | **Folder Path:** `/CRFormTemp` · **File Name:** `concat(outputs('CRNumber'), '.html')` *(expression)* · **File Content:** the **Outputs** of `Report HTML` |
    | 2 | **Convert file** (OneDrive for Business) | `Convert to PDF` | **File:** `body('Save_temp_HTML')?['Id']` *(expression)* · **Target type:** **PDF** |
-   | 3 | **Add attachment** (SharePoint) | `Attach form` | Your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** type `@{outputs('CRNumber')} - CM-3 Change Request @{convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd HHmm')}.pdf`, entering the two `@{…}` parts as expressions · **File Content:** **File content** from `Convert to PDF` |
-   | 4 | **Delete file** (OneDrive for Business) | `Delete temp HTML` | **File:** `body('Save_temp_HTML')?['Id']` *(expression)* |
+   | 3 | **Apply to each** (Control) | `Remove old forms` | **Select an output from previous steps:** `body('Old_forms')` *(expression)* · inside it, add **Delete attachment** (SharePoint), rename it `Delete old form`: your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Identifier:** `item()?['Id']` *(expression)* |
+   | 4 | **Add attachment** (SharePoint) | `Attach form` | Add it **below** the loop, not inside it · your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** `concat(outputs('Form_name'), '.pdf')` *(expression)* · **File Content:** **File content** from `Convert to PDF` |
+   | 5 | **Delete file** (OneDrive for Business) | `Delete temp HTML` | **File:** `body('Save_temp_HTML')?['Id']` *(expression)* |
 
    The `/CRFormTemp` folder in your OneDrive is created on the first run. Only the temporary web page goes there, and it's deleted straight away.
 
 **Save.** The whole flow with Option A:
-> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Values → Report HTML → Save temp HTML → Convert to PDF → Attach form → Delete temp HTML
+> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Form name → Old forms → Values → Report HTML → Save temp HTML → Convert to PDF → Remove old forms (Delete old form) → Attach form → Delete temp HTML
 
-> **If Convert file isn't available** either, skip actions 1, 2 and 4. In **Attach form**, end the file name in `.html` instead of `.pdf`, and use the **Outputs** of `Report HTML` as the File Content. The form is then a web page attached to the request. It opens in any browser, and can be printed to PDF from there.
+> **Why the old form is deleted just before the new one is attached:** SharePoint won't attach a file whose name is already taken, so the old form has to go first. Doing it last means a failure earlier in the run (in Convert to PDF, say) leaves the old form in place.
+
+> **If Convert file isn't available** either, skip actions 1, 2 and 5. In **Old forms**, add `.html` as a third ending. In **Attach form**, end the file name in `.html` instead of `.pdf`, and use the **Outputs** of `Report HTML` as the File Content. The form is then a web page attached to the request. It opens in any browser, and can be printed to PDF from there.
 
 **If the template changes,** update **Report HTML** to match, for example new wording or a new row. Check how it looks first by making the same change in CR-Form-Preview.html and opening it in a browser.
 
@@ -269,6 +283,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | 9 | A requester who isn't in the directory | **Get requester** shows as failed, but the run succeeds and the form is attached without their office |
 | 10 | Close the request | The archive folder contains the form with the other attachments |
 | 11 | *(Option A)* Open the PDF next to CR-Form-Preview.html | Same layout and colours; your request's values in place of the samples; *&* and *<* in a description show as typed; line breaks kept |
+| 12 | Take a request that already has a form back through the CAB (for example, send it back from Change Authority), change its title, and approve it again | One form under Attachments, with the new title in its name. The old one is gone, and **Remove old forms** ran once |
 
 ---
 
@@ -284,7 +299,8 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | A `{{Name}}` shows in the form | The name in the template doesn't match a key in **Values**, e.g. a typo | Fix the spelling in the template or in Values. Names are case-sensitive |
 | Every box shows ☐ | The `chk…` values are blank | Check the expressions in **Values** (Show raw outputs on Values) |
 | Section 1 system details are blank | No **A6 Systems** row whose System name matches the program exactly | Add the row or fix its spelling. Compare with **Program** in the run |
-| **Attach form** fails: *already exists* | Two runs in the same minute | Run it again. The time in the name makes it unique |
+| **Attach form** fails: *already exists* | **Old forms** didn't match the old form, so **Remove old forms** didn't delete it | Open **Old forms** in the run and compare its output with the attachment's name. It must start with the CR number and *- CM-3* and end in *.pdf* or *.docx* |
+| **Delete old form** fails | The **File Identifier** isn't the attachment's Id | Use exactly `item()?['Id']`, and check the action is inside **Remove old forms** |
 | The app says the item was *changed by another user* right after a move | The flow attached the form while the request was open | Go back to the board and open the request again |
 | *(Option A)* **Convert to PDF** fails or isn't offered | Convert file isn't available in your cloud, or the file isn't in OneDrive | Use the HTML fallback at the end of 4e |
 | *(Option A)* The PDF shows `@{…}` or *outputs(…)* text | **Report HTML** was pasted as an expression, or part of it was cut off | Paste the whole of CR-Form-Report.html into Inputs again, as plain text |
