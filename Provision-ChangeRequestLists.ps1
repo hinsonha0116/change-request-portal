@@ -148,6 +148,7 @@ Add-FieldIfMissing $cr 'CABApprover'        User       # who approved at the CAB
 Add-FieldIfMissing $cr 'AuthorityDecision'  Choice   -Choices 'Pending','Approved','Rejected' -Default 'Pending'
 Add-FieldIfMissing $cr 'AuthorityNotes'     Note
 Add-FieldIfMissing $cr 'AuthorityApprover'  User       # who approved at Change Authority
+Add-FieldIfMissing $cr 'AuthorityConditions' Note      # optional; prints in the CM-3 form's section 6
 
 # Implementation stage
 Add-FieldIfMissing $cr 'ImplementationNotes' Note

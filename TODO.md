@@ -17,7 +17,9 @@
 ## CM-3 Change Request form ([CR-Form/](CR-Form/README.md))
 
 - [ ] Fill in the **A6 Systems** list rows (eMASS, ATO status, ISSM, PM) for every program
-- [ ] Portal changes from [Portal-Changes.md](CR-Form/Portal-Changes.md): new fields, implementer before CAB, *Approved with conditions* and *Hold*
+- [x] Portal changes: new fields, implementer before CAB, *Approved with conditions* and *Hold* (built 11 Dec 2026)
+- [ ] Change Authority conditions box, Step 1 of [Portal-Changes.md](CR-Form/Portal-Changes.md)
+- [ ] Switch the flow's trigger to Change Authority and update its Conditions value (flow guide 4a and 4c)
 - [ ] Office Scripts is not showing (Automate tab missing, 9 Dec 2026): ask the admin, or use **Option A** (PDF copy, 4e) in [CR-Form-Flow-Guide.md](CR-Form/CR-Form-Flow-Guide.md)
 - [ ] Build the **Change Request – CR form** flow and run its tests
 

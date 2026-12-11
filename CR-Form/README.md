@@ -1,9 +1,9 @@
 # CM-3 Change Request form
 
-When the CAB (or ECAB) approves a change, the official **CM-3 Change Request** form is filled in from the request and attached to it, without Premium: as the Word form (built by an Office Script) or, if Office Scripts isn't available, as a PDF copy (Option A).
+When the Change Authority (or, for an Emergency change, the ECAB) approves a change, the official **CM-3 Change Request** form is filled in from the request and attached to it, without Premium: as the Word form (built by an Office Script) or, if Office Scripts isn't available, as a PDF copy (Option A).
 
 **Build it in this order:**
-1. **[Portal-Changes.md](Portal-Changes.md):** the fields the form needs, the **A6 Systems** list, assignees picked before the CAB, and *Approved with conditions* and *Hold* as board decisions.
+1. **[Portal-Changes.md](Portal-Changes.md):** the Change Authority conditions box. The other portal changes (form fields, **A6 Systems** list, assignees before the CAB, *Approved with conditions* and *Hold*) are built.
 2. **[CR-Form-Flow-Guide.md](CR-Form-Flow-Guide.md):** upload the template, add the Office Script, test it, then build the flow.
 
 | File | Purpose |

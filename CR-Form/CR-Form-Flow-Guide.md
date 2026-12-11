@@ -1,10 +1,10 @@
-# CM-3 Change Request form: filled in automatically after CAB approval
+# CM-3 Change Request form: filled in automatically after Change Authority approval
 
-When the CAB (or, for an Emergency change, the ECAB) approves a change and it moves on, a flow fills in the official **CM-3 Change Request** form from the request and attaches it to the request, as a Word file or as a PDF (Option A).
+When the Change Authority (or, for an Emergency change, the ECAB) approves a change and it moves to Implementation, a flow fills in the official **CM-3 Change Request** form from the request and attaches it to the request, as a Word file or as a PDF (Option A).
 
-- **Who sees it:** anyone who opens the request. It's in **Attachments**, named e.g. *CR-2026-005 - CM-3 Change Request 2026-12-04 1432.docx* (or *.pdf*).
-- **When:** each time a request moves out of the CAB or ECAB to its next stage. If a change is sent back and approved again, a new form is attached next to the old one, with its own date and time.
-- **Rejected changes** don't get one.
+- **Who sees it:** anyone who opens the request. It's in **Attachments**, named e.g. *CR-2026-005 - CM-3 - Replace core switch firmware.docx* (or *.pdf*).
+- **When:** each time a request moves from Change Authority (Normal changes) or the ECAB (Emergency changes) to Implementation. By then the CAB and the Change Authority have both decided, so the form has the CAB decision and notes and the Change Authority's conditions. If a change is sent back and approved again, the new form replaces the old one.
+- **Rejected changes** don't get one, and neither do Standard changes, which skip the boards.
 - **Archive:** the form is an attachment, so the archive flow files it with the others when the change closes.
 
 **No Premium needed.** Power Automate's own *Populate a Microsoft Word template* is Premium, so there are two ways to build the file, and the flow is the same up to the last few actions:
@@ -18,7 +18,7 @@ When the CAB (or, for an Emergency change, the ECAB) approves a change and it mo
 
 **If Excel for the web doesn't show Automate,** use Option A: skip Steps 1–3, build 4a–4c, then 4e instead of 4d.
 
-**Before you start:** the portal changes in [Portal-Changes.md](Portal-Changes.md): the extra fields, the A6 Systems list, and assignees before the CAB.
+**Before you start:** the portal changes in [Portal-Changes.md](Portal-Changes.md). The extra fields, the A6 Systems list and assignees before the CAB are built; the Change Authority conditions box (Step 1 there) is new.
 
 > **Scope table:** the template, script and Option A page in this folder now repeat section 4's row once per item from the request's **Scope** table. Build the flow as below, with the changes in Step 8 of [Scope-Table-Updates.md](../Scope-Table-Updates.md): a `Scope list` step, a `"Scope"` value in place of the six `CI…` values (and in 1c, `{{Scope.No}}`, `{{Scope.Item}}`, `{{Scope.Baseline}}`, `{{Scope.Change}}` in place of `{{CI1…}}`/`{{CI2…}}`), and for Option A a `Scope rows` step.
 
@@ -65,7 +65,7 @@ You can also edit the template in Word yourself: move text, restyle, or type a p
 | 5 | `{{WindowBegin}}` · `{{WindowEnd}}` · `{{Rollback}}` | Planned start and end · *See the attached Rollback Plan:* and the name of the attachment with "rollback" in its name |
 | 6 | `{{OriginatorName}}` · `{{SubmittedDate}}` | Requested by · date submitted |
 | 6 | `{{chkApproverISSM}}` `{{chkApproverPM}}` · `{{ApproverName}}` · `{{ApprovedDate}}` | Ticked when the CAB approver is that system's ISSM or PM · CAB approver · date it left the CAB |
-| 6 | `{{chkApproved}}` `{{chkApprovedConditions}}` `{{chkDisapproved}}` `{{chkHold}}` · `{{Conditions}}` | CAB (or ECAB) decision · CAB (or ECAB) notes |
+| 6 | `{{chkApproved}}` `{{chkApprovedConditions}}` `{{chkDisapproved}}` `{{chkHold}}` · `{{Conditions}}` | CAB (or ECAB) decision · CAB (or ECAB) notes, then *Change Authority:* and the Change Authority conditions / justification, if any |
 
 **Rules:**
 - A `chk` placeholder becomes **☒** when its value is true, and **☐** otherwise.
@@ -110,11 +110,15 @@ If it opens, delete the test file and the test flow. If not, see **Troubleshooti
 ### 4a. Trigger
 1. **+ Create › Automated cloud flow**, name it `Change Request – CR form`, pick **When an item is created** (SharePoint), and click **Create**.
 2. **Site Address:** your site. **List Name:** **Change Request History**.
-3. **Run only when a request leaves the CAB or ECAB for its next stage.** Open **⋯ › Settings**, under **Trigger conditions** click **+ Add**, paste this, and click **Done**:
+3. **Run only when a request leaves Change Authority or the ECAB for Implementation.** Open **⋯ › Settings**, under **Trigger conditions** click **+ Add**, paste this, and click **Done**:
    ```
-   @and(contains(createArray('Change Advisory Board', 'Emergency CAB'), coalesce(triggerBody()?['FromStage'], '')), contains(createArray('Change Authority', 'Implementation'), coalesce(triggerBody()?['ToStage'], '')))
+   @and(contains(createArray('Change Authority', 'Emergency CAB'), coalesce(triggerBody()?['FromStage'], '')), equals(coalesce(triggerBody()?['ToStage'], ''), 'Implementation'))
    ```
-   A rejection goes to *Close* and Send back goes to an earlier stage, so neither one runs the flow.
+   - **Normal changes** go CAB → Change Authority → Implementation, so the form is made when the Change Authority approves.
+   - **Emergency changes** skip Change Authority and go ECAB → Implementation, so the form is made when the ECAB approves.
+   - A rejection goes to *Close* and Send back goes to an earlier stage, so neither one runs the flow.
+
+   > **Already built with the older condition** (CAB or ECAB → next stage)? In **⋯ › Settings**, delete the old condition (the bin icon next to it), add this one, and click **Done**.
 
 ### 4b. Gather the data
 Add these actions in order. **Rename each one exactly as shown** (**⋯ › Rename**, then press **Enter** or click away so the new name sticks). Enter every value marked *(expression)* with **fx / Expression**.
@@ -214,7 +218,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
   "chkApprovedConditions": "@{equals(outputs('Decision'), 'Approved with conditions')}",
   "chkDisapproved": "@{equals(outputs('Decision'), 'Rejected')}",
   "chkHold": "@{equals(outputs('Decision'), 'Hold')}",
-  "Conditions": "@{outputs('Board_notes')}"
+  "Conditions": "@{if(empty(body('Get_item')?['AuthorityConditions']), outputs('Board_notes'), concat(if(empty(outputs('Board_notes')), '', concat('CAB: ', outputs('Board_notes'), decodeUriComponent('%0A%0A'))), 'Change Authority: ', body('Get_item')?['AuthorityConditions']))}"
 }
 ```
 
@@ -222,6 +226,8 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 - **Dates** use `W. Europe Standard Time`, the same as the other flows. Change it in every line if you use another time zone.
 - **Names** are the full directory names, e.g. *BOWMAN, KEEGAN L CTR USAF USAFE A6/A654*.
 - **Rollback / back-out** names the first attachment with *rollback* in its file name, e.g. *See the attached Rollback Plan: Rollback-Plan-CR-2026-005.pdf*. If no attachment name has *rollback* in it, the form says *See the Rollback Plan attached to the request.*
+- **Conditions / justification** is the CAB (or ECAB) notes. When the Change Authority box ([Portal-Changes.md](Portal-Changes.md), Step 1) has text, it's added underneath, and the two parts are labelled *CAB:* and *Change Authority:*. Emergency changes have no Change Authority, so they show the ECAB notes alone.
+- **Approval date** (`ApprovedDate`) is the day the request left Change Authority (or the ECAB), the day the form was made. The approver's name and the disposition are still the CAB's (or ECAB's).
 - **Signatures** aren't filled in. The form gets the names and dates, and is signed afterwards where your process needs it.
 - **If a value is wrong or blank,** open **Get item › Show raw outputs** and check the column's internal name, as for A6 program.
 
@@ -274,19 +280,21 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 
 | # | Do this | Expect |
 |---|---|---|
-| 1 | Take a **Normal Hardware** request with a CAB approver and assignees through the CAB: decision **Approved**, then **Move** | The flow runs once. The request gets *CR-… - CM-3 Change Request ….docx* (or *.pdf* with Option A) under Attachments |
-| 2 | Open the form | Section 1 has the A6 Systems details; ☒ for the ticked change types; ☒ Routine/Urgent/Emergency to match; From/To/Why filled; the hardware row in Scope; the implementer and window; ☒ Approved as requested; the CAB approver and today's date |
+| 1 | Take a **Normal Hardware** request with a CAB approver and assignees through the CAB: decision **Approved**, then **Move** | It moves to Change Authority. The flow doesn't run, and no form is attached yet |
+| 1a | At Change Authority, set the decision to **Approved** and **Move** to Implementation | The flow runs once. The request gets *CR-… - CM-3 - ….docx* (or *.pdf* with Option A) under Attachments |
+| 2 | Open the form | Section 1 has the A6 Systems details; ☒ for the ticked change types; ☒ Routine/Urgent/Emergency to match; From/To/Why filled; the Scope rows; the implementer and window; ☒ Approved as requested; the CAB approver and today's date |
 | 3 | Make the CAB approver the program's **ISSM** in A6 Systems, then repeat 1 on another request | ☒ ISSM in section 6 |
-| 4 | At CAB choose **Approved with conditions**, write the conditions in CAB notes, and Move | ☒ Approved with conditions; the conditions are printed |
+| 4 | At CAB choose **Approved with conditions**, write the conditions in CAB notes, and Move; then approve at Change Authority and Move | ☒ Approved with conditions; the CAB notes are printed in Conditions / justification |
+| 4a | Repeat 4, and at Change Authority also fill in **Change Authority conditions / justification** | Conditions / justification shows *CAB:* with the CAB notes, a blank line, then *Change Authority:* with its text |
+| 4b | Leave the CAB notes empty and fill in only the Change Authority box | Conditions / justification shows *Change Authority:* and its text |
 | 5 | Take an **Emergency** request through the ECAB | The form is attached when it moves to Implementation, with the ECAB decision and notes |
-| 6 | **Reject** a request at CAB | No form (the flow doesn't run) |
-| 7 | **Send back** from CAB | No form |
+| 6 | **Reject** a request at CAB, and another at Change Authority | No form (the flow doesn't run) |
+| 7 | **Send back** from CAB, and from Change Authority | No form |
 | 8 | A request with program **Other** | The form is attached; eMASS, acronym, status, ISSM and PM are blank |
 | 9 | A requester who isn't in the directory | **Get requester** shows as failed, but the run succeeds and the form is attached without their office |
 | 10 | Close the request | The archive folder contains the form with the other attachments |
 | 11 | *(Option A)* Open the PDF next to CR-Form-Preview.html | Same layout and colours; your request's values in place of the samples; *&* and *<* in a description show as typed; line breaks kept |
-| 12 | Take a request that already has a form back through the CAB (for example, send it back from Change Authority), change its title, and approve it again | One form under Attachments, with the new title in its name. The old one is gone, and **Remove old forms** ran once |
-
+| 12 | Take a request that already has a form back to Change Authority (send it back from Implementation), change its title, and approve it again | One form under Attachments, with the new title in its name. The old one is gone, and **Remove old forms** ran once |
 ---
 
 ## Troubleshooting
