@@ -148,7 +148,7 @@ concat(outputs('CRNumber'), ' - CM-3 - ', trim(take(replace(replace(replace(repl
 ```
 This is the attachment's name without its extension: *CR-2026-012 - CM-3 - Replace core switch firmware*. Characters SharePoint doesn't allow in file names are changed or removed (`\ / : |` become `-`; `* ? " < > # %` are dropped), and the title is cut to 100 characters.
 
-**`Old forms`** finds any form already attached to this request, for example from an earlier pass through the CAB. It matches every attachment whose name starts with the CR number and *- CM-3* and ends in *.pdf* or *.docx*, so it also catches a form made before the title was changed, or one with the older *CM-3 Change Request* name. The **Remove old forms** step in 4d or 4e deletes them just before the new form is attached.
+**`Old forms`** finds any form already attached to this request, for example from an earlier pass through Change Authority. It matches every attachment whose name starts with the CR number and *- CM-3* and ends in *.pdf* or *.docx*, so it also catches a form made before the title was changed, or one with the older *CM-3 Change Request* name. The **Remove old forms** step in 4d or 4e deletes them just before the new form is attached.
 
 **`Assignee list` › Inputs** *(expression)*. This works whether **Assignee** holds one person or several:
 ```
@@ -242,7 +242,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
 | 4 | **Add attachment** (SharePoint) | `Attach form` | Add it **below** the loop, not inside it · your site · **Change Requests** · **Id:** `outputs('RequestID')` *(expression)* · **File Name:** `concat(outputs('Form_name'), '.docx')` *(expression)* · **File Content:** `base64ToBinary(body('Run_script')?['result'])` *(expression)* |
 
 **Save.** The whole flow:
-> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Form name → Old forms → Values → Get template → Run script → Remove old forms (Delete old form) → Attach form
+> Trigger (History: Change Authority or ECAB → Implementation) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Form name → Old forms → Values → Get template → Run script → Remove old forms (Delete old form) → Attach form
 
 ### 4e. Option A: build a PDF copy and attach it
 *Use this instead of 4d when Office Scripts isn't available. Steps 1–3 aren't needed.*
@@ -266,7 +266,7 @@ Add a **Compose**, rename it `Values`, and paste this into **Inputs** as it is, 
    The `/CRFormTemp` folder in your OneDrive is created on the first run. Only the temporary web page goes there, and it's deleted straight away.
 
 **Save.** The whole flow with Option A:
-> Trigger (History: CAB/ECAB → next stage) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Form name → Old forms → Values → Report HTML → Save temp HTML → Convert to PDF → Remove old forms (Delete old form) → Attach form → Delete temp HTML
+> Trigger (History: Change Authority or ECAB → Implementation) → RequestID → Get item → CRNumber → Program → Get system → System → Assignee list → Implementer names → Get requester → Get implementer → Decision → Board notes → Get attachments → Rollback files → Form name → Old forms → Values → Report HTML → Save temp HTML → Convert to PDF → Remove old forms (Delete old form) → Attach form → Delete temp HTML
 
 > **Why the old form is deleted just before the new one is attached:** SharePoint won't attach a file whose name is already taken, so the old form has to go first. Doing it last means a failure earlier in the run (in Convert to PDF, say) leaves the old form in place.
 
