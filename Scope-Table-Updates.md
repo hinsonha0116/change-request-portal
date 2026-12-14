@@ -57,6 +57,11 @@ The software and hardware fields are replaced by one **Scope** table, laid out l
 
 ## Step 2 — New Request screen (`frmNew`)
 
+**How it's laid out.** Power Apps doesn't allow a gallery inside a form card, so the table can't sit in the form itself. Instead:
+- **In the form,** the Scope card shows a numbered summary of the rows and an **Edit scope** button.
+- **Edit scope** opens a **panel** on top of the screen with the editable table: one row per item, a trash icon on each row, **+ Add row** and **Done**. The panel sits on the screen, not in the form, so it works however far the form is scrolled.
+- The rows are kept in a collection, `colScopeNew`, which the card saves to **ScopeItems** on Submit.
+
 ### 2a. Remove the software and hardware fields
 1. Select **frmNew** and click **Edit fields**.
 2. Remove these seven fields (hover each one, then **⋯ › Remove**): **SoftwareName**, **CurrentVersion**, **NewVersion**, **HardwareMake**, **HardwareModel**, **SerialNumbers**, **NewSerialNumbers**.
@@ -75,7 +80,7 @@ The software and hardware fields are replaced by one **Scope** table, laid out l
    |---|---|
    | WidthFit | `false` |
    | Width | `frmNew.Width - 40` |
-   | Required | `false` *(the Submit button checks the table itself, in 2g)* |
+   | Required | `false` *(the Submit button checks the rows itself, in 2g)* |
    | Update | see 2f. Set it **now**, before deleting the text box in step 6 |
 
 6. **Clear out the card.** Expand `crdScopeNew` in the Tree view. Set **Update** first (2f), then delete the `ErrorMessage…` label, and then the `DataCardValue…` text box. Keep the `DataCardKey…` label and the `StarVisible…` star.
@@ -83,91 +88,137 @@ The software and hardware fields are replaced by one **Scope** table, laid out l
 
 > **A red error after deleting the text box** means something in the card still names it. Click the error, and set that property as shown in this step.
 
-### 2c. The column headings
-Select `crdScopeNew` and insert three **Text labels** into it. They take the card as their parent.
+### 2c. The summary and the Edit scope button (in the card)
+Select `crdScopeNew` and insert a **Text label** and a **Button**. They take the card as their parent. In the formulas, replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey27`.
 
-| # | Rename to | Text | Properties |
+| # | Insert | Rename to | Properties |
 |---|---|---|---|
-| 1 | `lblScopeHdrItemN` | `"Configuration item"` | X `34` · Y `DataCardKey`**N**`.Y + DataCardKey`**N**`.Height + 2` · Width `(Parent.Width - 100) * 0.3` · Height `20` |
-| 2 | `lblScopeHdrBaseN` | `"Make / model / version (baseline)"` | X `lblScopeHdrItemN.X + lblScopeHdrItemN.Width + 6` · Y `lblScopeHdrItemN.Y` · Width `(Parent.Width - 100) * 0.35` · Height `20` |
-| 3 | `lblScopeHdrChangeN` | `"What will differ"` | X `lblScopeHdrBaseN.X + lblScopeHdrBaseN.Width + 6` · Y `lblScopeHdrItemN.Y` · Width `(Parent.Width - 100) * 0.35` · Height `20` |
+| 1 | Text label | `lblScopeSummaryN` | Text: see below · X `DataCardKey`**N**`.X` · Y `DataCardKey`**N**`.Y + DataCardKey`**N**`.Height + 4` · Width `Parent.Width - 48` · **AutoHeight** `true` · Size `FormValueSize` |
+| 2 | Button | `btnEditScopeN` | Text: `"✎ Edit scope"` · X `lblScopeSummaryN.X` · Y `lblScopeSummaryN.Y + lblScopeSummaryN.Height + 6` · Width `140` · Height `32` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · OnSelect: `Set(varScopeOpenN, true)` |
 
-- Replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey27`.
-- On all three, set **Size** `10`, **FontWeight** `FontWeight.Semibold` and **Color** `RGBA(0,0,0,0.6)`.
+**`lblScopeSummaryN` › Text.** One numbered line per row that has a configuration item:
+```powerfx
+With({r: Filter(colScopeNew, !IsBlank(Trim(Item)))},
+    If(IsEmpty(r),
+        "No configuration items yet. Click Edit scope to add them.",
+        Concat(
+            ForAll(Sequence(CountRows(r)),
+                With({x: Index(r, Value)},
+                    Value & ".  " & x.Item &
+                    If(IsBlank(Trim(x.Baseline)), "", "  ·  " & x.Baseline) &
+                    If(IsBlank(Trim(x.Change)), "", "  →  " & x.Change))),
+            Value, Char(10))))
+```
 
-### 2d. The table (`galScopeNew`)
-1. Select `crdScopeNew`, then **+ Insert › Blank vertical gallery**. Rename it `galScopeNew`.
-2. Set:
+Then set the **card**'s **Height** so it fits the summary and the button:
+```powerfx
+btnEditScopeN.Y + btnEditScopeN.Height + 8
+```
+
+### 2d. The panel (on the screen, not in the form)
+1. Click **NewScreen** in the Tree view, so nothing in the form is selected.
+2. **+ Insert › Layout › Container.** Rename it `conScopeN` and set:
 
    | Property | Value |
    |---|---|
-   | Items | `ForAll(Sequence(CountRows(colScopeNew)), Patch(Index(colScopeNew, Value), {No: Value}))` |
-   | X / Y | `0` / `lblScopeHdrItemN.Y + lblScopeHdrItemN.Height + 2` |
-   | Width | `Parent.Width - 24` |
-   | Height | `Min(CountRows(colScopeNew), 8) * Self.TemplateSize` |
-   | TemplateSize | `40` |
-   | TemplatePadding | `0` |
-   | ShowScrollbar | `CountRows(colScopeNew) > 8` |
+   | X / Y | `0` / `0` |
+   | Width / Height | `Parent.Width` / `Parent.Height` |
+   | Visible | `varScopeOpenN` |
+   | Fill | `RGBA(0, 0, 0, 0.4)` |
 
-   **Items** numbers the rows 1, 2, 3 and so on. The table grows as rows are added, and scrolls after 8.
+3. **Bring it to the front:** with `conScopeN` selected, **⋯ › Reorder › Bring to front**. In the Tree view it should be at the **top** of NewScreen's list, above `frmNew`.
+4. **Block clicks to the form behind it.** Select `conScopeN` and insert a **Rectangle** into it. Rename it `recScopeDimN` and set X `0` · Y `0` · Width `Parent.Width` · Height `Parent.Height` · Fill `RGBA(0, 0, 0, 0)`.
+5. **The white box.** Select `conScopeN` again and insert another **Container** into it. Rename it `conScopeBoxN`, and set:
 
-3. Click the first row of **galScopeNew** so its template is selected (pencil icon ✎), and insert:
+   | Property | Value |
+   |---|---|
+   | Width | `Min(Parent.Width - 80, 1100)` |
+   | Height | `Min(Parent.Height - 80, 560)` |
+   | X | `(Parent.Width - Self.Width) / 2` |
+   | Y | `(Parent.Height - Self.Height) / 2` |
+   | Fill | `Color.White` |
+   | DropShadow | `DropShadow.Bold` |
 
-   | # | Insert | Rename to | Properties |
-   |---|---|---|---|
-   | 1 | Text label | `lblScopeNoN` | Text: `ThisItem.No` · X `0` · Y `4` · Width `30` · Height `32` · Align `Align.Center` · Size `FormValueSize` |
-   | 2 | Text input | `txtScopeItemN` | Default: `ThisItem.Item` · HintText: `"e.g. Core switch 1, Adobe Acrobat Pro"` · X `34` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.3` · Height `32` · Size `FormValueSize` · OnChange: see below |
-   | 3 | Text input | `txtScopeBaseN` | Default: `ThisItem.Baseline` · HintText: `"Make, model, version, S/N"` · X `txtScopeItemN.X + txtScopeItemN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` · OnChange: see below |
-   | 4 | Text input | `txtScopeChangeN` | Default: `ThisItem.Change` · HintText: `"e.g. IOS-XE 17.9.5, new S/N"` · X `txtScopeBaseN.X + txtScopeBaseN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` · OnChange: see below |
-   | 5 | Icons › Trash | `icoScopeDelN` | X `Parent.TemplateWidth - 34` · Y `8` · Width `24` · Height `24` · Color `RGBA(0,0,0,0.5)` · Tooltip `"Remove this row"` · Visible: `CountRows(colScopeNew) > 1` · OnSelect: `Remove(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id))` |
+   It must be **below** `recScopeDimN` in the Tree view (that is, in front of it). If it isn't, select it and **⋯ › Reorder › Bring to front**.
 
-   **OnChange** on each text input keeps its row up to date when rows are added or removed. Use the matching field: `Item`, `Baseline` or `Change`:
-   ```powerfx
-   Patch(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id), {Item: Self.Text})
-   ```
+### 2e. The table, inside the white box
+Select `conScopeBoxN` before inserting each of these, so they go into the box.
 
-   The trash icon is hidden while there's only one row, so the table never disappears.
+**Title and headings:**
 
-### 2e. The "+ Add row" button
-Select `crdScopeNew` (not the gallery) and insert a **Button**:
+| # | Insert | Rename to | Properties |
+|---|---|---|---|
+| 1 | Text label | `lblScopeTitleN` | Text `"Scope: what is changing"` · X `20` · Y `14` · Width `Parent.Width - 40` · Height `30` · Size `14` · FontWeight `FontWeight.Semibold` |
+| 2 | Text label | `lblScopeTipN` | Text `"One row per configuration item. Rows left empty are ignored."` · X `20` · Y `44` · Width `Parent.Width - 40` · Height `22` · Size `10` · Color `RGBA(0,0,0,0.6)` |
+| 3 | Text label | `lblScopeHdrItemN` | Text `"Configuration item"` · X `galScopeNew.X + 34` · Y `74` · Width `(galScopeNew.TemplateWidth - 76) * 0.3` · Height `20` |
+| 4 | Text label | `lblScopeHdrBaseN` | Text `"Make / model / version (baseline)"` · X `lblScopeHdrItemN.X + lblScopeHdrItemN.Width + 6` · Y `74` · Width `(galScopeNew.TemplateWidth - 76) * 0.35` · Height `20` |
+| 5 | Text label | `lblScopeHdrChangeN` | Text `"What will differ"` · X `lblScopeHdrBaseN.X + lblScopeHdrBaseN.Width + 6` · Y `74` · Width `(galScopeNew.TemplateWidth - 76) * 0.35` · Height `20` |
+
+On the three headings, set **Size** `10`, **FontWeight** `FontWeight.Semibold` and **Color** `RGBA(0,0,0,0.6)`. They show a red error until `galScopeNew` exists, which is expected.
+
+**The gallery.** Select `conScopeBoxN`, then **+ Insert › Blank vertical gallery**. Rename it `galScopeNew` and set:
+
+| Property | Value |
+|---|---|
+| Items | `ForAll(Sequence(CountRows(colScopeNew)), Patch(Index(colScopeNew, Value), {No: Value}))` |
+| X / Y | `20` / `96` |
+| Width | `Parent.Width - 40` |
+| Height | `Parent.Height - Self.Y - 64` |
+| TemplateSize | `40` |
+| TemplatePadding | `0` |
+| ShowScrollbar | `true` |
+
+**Items** numbers the rows 1, 2, 3 and so on. The gallery fills the box, and scrolls when there are more rows than fit.
+
+**The row.** Click the first row of **galScopeNew** so its template is selected (pencil icon ✎), and insert:
+
+| # | Insert | Rename to | Properties |
+|---|---|---|---|
+| 1 | Text label | `lblScopeNoN` | Text: `ThisItem.No` · X `0` · Y `4` · Width `30` · Height `32` · Align `Align.Center` · Size `FormValueSize` |
+| 2 | Text input | `txtScopeItemN` | Default: `ThisItem.Item` · HintText: `"e.g. Core switch 1, Adobe Acrobat Pro"` · X `34` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.3` · Height `32` · Size `FormValueSize` · OnChange: see below |
+| 3 | Text input | `txtScopeBaseN` | Default: `ThisItem.Baseline` · HintText: `"Make, model, version, S/N"` · X `txtScopeItemN.X + txtScopeItemN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` · OnChange: see below |
+| 4 | Text input | `txtScopeChangeN` | Default: `ThisItem.Change` · HintText: `"e.g. IOS-XE 17.9.5, new S/N"` · X `txtScopeBaseN.X + txtScopeBaseN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` · OnChange: see below |
+| 5 | Icons › Trash | `icoScopeDelN` | X `Parent.TemplateWidth - 34` · Y `8` · Width `24` · Height `24` · Color `RGBA(0,0,0,0.5)` · Tooltip `"Remove this row"` · Visible: `CountRows(colScopeNew) > 1` · OnSelect: `Remove(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id))` |
+
+**OnChange** on each text input saves what's typed into the row. Use the matching field: `Item`, `Baseline` or `Change`:
+```powerfx
+Patch(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id), {Item: Self.Text})
+```
+
+The trash icon is hidden while there's only one row, so the table never disappears.
+
+**The buttons.** Select `conScopeBoxN` (not the gallery) and insert two **Buttons**:
 
 | Rename to | Properties |
 |---|---|
-| `btnAddScopeN` | Text: `"+ Add row"` · X `34` · Y `galScopeNew.Y + galScopeNew.Height + 4` · Width `120` · Height `30` · Fill: `Color.White` · Color: `ColorValue("#1E3A6B")` · BorderColor: `ColorValue("#1E3A6B")` · Size `10` · OnSelect: see below |
+| `btnAddScopeN` | Text `"+ Add row"` · X `20` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · OnSelect: `Collect(colScopeNew, {Id: GUID(), Item: "", Baseline: "", Change: ""})` |
+| `btnScopeDoneN` | Text `"Done"` · X `Parent.Width - 140` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `ColorValue("#1E3A6B")` · Color `Color.White` · Size `10` · OnSelect: `Set(varScopeOpenN, false)` |
 
-```powerfx
-Collect(colScopeNew, {Id: GUID(), Item: "", Baseline: "", Change: ""})
-```
+Clicking **Done** (or any button) takes the cursor out of the box being typed in, which runs its OnChange first, so the last thing typed is kept.
 
-Then set the **card**'s **Height** so it fits the table and the button:
-```powerfx
-btnAddScopeN.Y + btnAddScopeN.Height + 8
-```
-
-### 2f. Save the table (`crdScopeNew` › Update)
+### 2f. Save the rows (`crdScopeNew` › Update)
 Saves the rows that have anything in them, as text. Empty rows are left out, and an empty table saves nothing:
 ```powerfx
 With({rows: Filter(
-        ForAll(galScopeNew.AllItems,
-            {Item: Trim(txtScopeItemN.Text), Baseline: Trim(txtScopeBaseN.Text), Change: Trim(txtScopeChangeN.Text)}),
+        ForAll(colScopeNew, {Item: Trim(Item), Baseline: Trim(Baseline), Change: Trim(Change)}),
         !IsBlank(Item) || !IsBlank(Baseline) || !IsBlank(Change))},
     If(IsEmpty(rows), Blank(), JSON(rows, JSONFormat.Compact)))
 ```
-It reads the text boxes directly, so text typed into the last box just before **Submit** is saved too.
 
 ### 2g. Start each new request with one empty row, and check it on Submit
-1. **`btnNew` › OnSelect** (BoardScreen): add this line just **before** `Navigate(NewScreen, …)`:
+1. **`btnNew` › OnSelect** (BoardScreen): add these lines just **before** `Navigate(NewScreen, …)`:
    ```powerfx
    ClearCollect(colScopeNew, {Id: GUID(), Item: "", Baseline: "", Change: ""});
+   Set(varScopeOpenN, false);
    ```
-   If anything else opens NewScreen (for example a button on the Schedule screen), add the same line there.
+   If anything else opens NewScreen (for example a button on the Schedule screen), add the same lines there.
 
 2. **`btnSubmit` › OnSelect:** add these two checks just **before** the `!frmNew.Valid` line:
    ```powerfx
-       IsEmpty(Filter(galScopeNew.AllItems, !IsBlank(Trim(txtScopeItemN.Text)))),
+       IsEmpty(Filter(colScopeNew, !IsBlank(Trim(Item)))),
            Notify("Add at least one configuration item under Scope.", NotificationType.Error),
-       !IsEmpty(Filter(galScopeNew.AllItems, IsBlank(Trim(txtScopeItemN.Text)) &&
-           (!IsBlank(Trim(txtScopeBaseN.Text)) || !IsBlank(Trim(txtScopeChangeN.Text))))),
+       !IsEmpty(Filter(colScopeNew, IsBlank(Trim(Item)) &&
+           (!IsBlank(Trim(Baseline)) || !IsBlank(Trim(Change))))),
            Notify("Every Scope row needs a configuration item.", NotificationType.Error),
    ```
 
@@ -180,13 +231,16 @@ On the **AffectedSystems card**:
 | Label (`DataCardKey…`) › Text | `"Other components / PPS / interfaces"` |
 | Text box › HintText | `"Optional: connected systems, PPS, interfaces"` |
 
-**Check:** press **F5** on BoardScreen, click **+ Request a New Change**, and scroll to Scope. You should see one numbered row with three empty boxes and **+ Add row** underneath. Add two rows, type in the second, remove the first: the numbers go 1, 2 and the typed text stays.
+**Check:** press **F5** on BoardScreen, click **+ Request a New Change**, and scroll to Scope. It says *No configuration items yet* with **✎ Edit scope** underneath.
+1. Click **Edit scope**. The panel opens over the form with one numbered empty row.
+2. Add two rows, type in rows 2 and 3, and remove row 1. The rows renumber 1 and 2, and the typed text stays.
+3. Click **Done**. The card lists both rows, and grows to fit them.
 
 ---
 
 ## Step 3 — Detail screen (`frmDetail`)
 
-The detail screen works the same way, with its own collection (`colScopeDetail`) and its own control names ending in **D**.
+The detail screen works the same way, with its own collection (`colScopeDetail`), its own variable (`varScopeOpenD`) and its own control names ending in **D**. The **Edit scope** button only shows while the table can be edited. At other stages the card just lists the rows.
 
 ### 3a. Remove the old fields, add the Scope card
 1. **Edit fields:** remove the same seven fields as in 2a.
@@ -200,7 +254,7 @@ The detail screen works the same way, with its own collection (`colScopeDetail`)
    | Width | `frmDetail.Width - 40` |
    | Required | `false` |
    | DisplayMode | `If(varCR.Stage.Value in ["Requested", "Implementation"], DisplayMode.Edit, DisplayMode.View)` |
-   | Update | as in 2f, with the **D** names (below). Set it before deleting the text box |
+   | Update | see below. Set it before deleting the text box |
 
    **DisplayMode** keeps the table editable while the request is in *Requested*, and again in *Implementation*, so the implementer can correct it to what was actually installed. This is the same rule the software and hardware fields had.
 
@@ -210,35 +264,39 @@ The detail screen works the same way, with its own collection (`colScopeDetail`)
 **`crdScopeDetail` › Update:**
 ```powerfx
 With({rows: Filter(
-        ForAll(galScopeDetail.AllItems,
-            {Item: Trim(txtScopeItemD.Text), Baseline: Trim(txtScopeBaseD.Text), Change: Trim(txtScopeChangeD.Text)}),
+        ForAll(colScopeDetail, {Item: Trim(Item), Baseline: Trim(Baseline), Change: Trim(Change)}),
         !IsBlank(Item) || !IsBlank(Baseline) || !IsBlank(Change))},
     If(IsEmpty(rows), Blank(), JSON(rows, JSONFormat.Compact)))
 ```
 
-### 3b. Headings, table and button
-Build them exactly as in 2c, 2d and 2e, with these names and changes:
+### 3b. Summary, Edit scope button and panel
+Build them exactly as in 2c, 2d and 2e, on **DetailScreen**, with these names:
 
 | New Request (Step 2) | Detail screen |
 |---|---|
-| `lblScopeHdrItemN` · `lblScopeHdrBaseN` · `lblScopeHdrChangeN` | `lblScopeHdrItemD` · `lblScopeHdrBaseD` · `lblScopeHdrChangeD` |
+| `lblScopeSummaryN` · `btnEditScopeN` | `lblScopeSummaryD` · `btnEditScopeD` |
+| `varScopeOpenN` (Edit scope, panel Visible, Done) | `varScopeOpenD` |
+| `conScopeN` · `recScopeDimN` · `conScopeBoxN` | `conScopeD` · `recScopeDimD` · `conScopeBoxD` |
+| `lblScopeTitleN` · `lblScopeTipN` · `lblScopeHdrItemN` · `lblScopeHdrBaseN` · `lblScopeHdrChangeN` | `lblScopeTitleD` · `lblScopeTipD` · `lblScopeHdrItemD` · `lblScopeHdrBaseD` · `lblScopeHdrChangeD` |
 | `galScopeNew` | `galScopeDetail` |
-| `colScopeNew` (everywhere: Items, Height, ShowScrollbar, OnChange, trash icon, button) | `colScopeDetail` |
+| `colScopeNew` (everywhere: summary, Items, OnChange, trash icon, + Add row) | `colScopeDetail` |
 | `lblScopeNoN` · `txtScopeItemN` · `txtScopeBaseN` · `txtScopeChangeN` · `icoScopeDelN` | `lblScopeNoD` · `txtScopeItemD` · `txtScopeBaseD` · `txtScopeChangeD` · `icoScopeDelD` |
-| `btnAddScopeN` | `btnAddScopeD` |
+| `btnAddScopeN` · `btnScopeDoneN` | `btnAddScopeD` · `btnScopeDoneD` |
 
-**Plus, so the table is read-only outside Requested and Implementation:**
+**Plus, so the rows can only be changed in Requested and Implementation:**
 
 | Control | Property | Value |
 |---|---|---|
-| `txtScopeItemD`, `txtScopeBaseD`, `txtScopeChangeD` | DisplayMode | `crdScopeDetail.DisplayMode` |
-| `icoScopeDelD` | Visible | `CountRows(colScopeDetail) > 1 && crdScopeDetail.DisplayMode = DisplayMode.Edit` |
-| `btnAddScopeD` | Visible | `crdScopeDetail.DisplayMode = DisplayMode.Edit` |
-| `crdScopeDetail` | Height | `galScopeDetail.Y + galScopeDetail.Height + If(btnAddScopeD.Visible, 42, 8)` |
+| `btnEditScopeD` | Visible | `crdScopeDetail.DisplayMode = DisplayMode.Edit` |
+| `lblScopeSummaryD` | Text | as in 2c, with `colScopeDetail`, and the empty-table text changed to `If(crdScopeDetail.DisplayMode = DisplayMode.Edit, "No configuration items yet. Click Edit scope to add them.", "None recorded.")` |
+| `crdScopeDetail` | Height | `If(btnEditScopeD.Visible, btnEditScopeD.Y + btnEditScopeD.Height, lblScopeSummaryD.Y + lblScopeSummaryD.Height) + 8` |
+
+Make sure `conScopeD` is at the **top** of DetailScreen's list in the Tree view (**⋯ › Reorder › Bring to front**), so it covers everything else on the screen, the buttons and notes included.
 
 ### 3c. Load the rows when a request opens (`DetailScreen` › OnVisible)
 Add this to the **end** of **DetailScreen › OnVisible**, after the `Set(varNoteTab, …)` line (put a `;` at the end of that line first):
 ```powerfx
+Set(varScopeOpenD, false);
 ClearCollect(colScopeDetail,
     ForAll(Table(ParseJSON(Coalesce(varCR.ScopeItems, "[]"))),
         {Id: GUID(),
@@ -247,7 +305,7 @@ ClearCollect(colScopeDetail,
          Change:   Text(ThisRecord.Value.Change)}));
 If(IsEmpty(colScopeDetail), Collect(colScopeDetail, {Id: GUID(), Item: "", Baseline: "", Change: ""}))
 ```
-A request with no rows yet, such as an older one, shows one empty row.
+A request with no rows yet, such as an older one, opens the panel with one empty row.
 
 > **If OnVisible has the CMDB link code** from the CMDB tasker guide (Step 5a), add these lines after all of it.
 
@@ -262,7 +320,9 @@ This catches older requests submitted before the table existed.
 ### 3e. Other components / PPS / interfaces
 On the detail screen's **AffectedSystems card**, set the label's **Text** = `"Other components / PPS / interfaces"`. Keep its **Visible** rule. Set its **Required** = `false` if it isn't already.
 
-**Check:** open a request in *Requested*. The table shows its rows, and you can add, change and remove rows and **Save changes**. Open a request in *Change Advisory Board*: the table is read-only, with no trash icons or **+ Add row**.
+**Check:**
+- Open a request in *Requested*. The card lists its rows. **Edit scope** opens the panel, where you can add, change and remove rows. Click **Done**, then **Save changes**.
+- Open a request in *Change Advisory Board*. The card lists the rows, with no **Edit scope** button.
 
 ---
 
@@ -435,22 +495,23 @@ New lists built with [Provision-ChangeRequestLists.ps1](Provision-ChangeRequestL
 
 | # | Do this | Expect |
 |---|---|---|
-| 1 | Click **+ Request a New Change** | Scope shows one numbered empty row and **+ Add row**; no software or hardware fields for any category |
-| 2 | Click **+ Add row** twice, type in rows 2 and 3, delete row 1 | Two rows, numbered 1 and 2, with the typed text kept |
+| 1 | Click **+ Request a New Change**, then **✎ Edit scope** | The card says *No configuration items yet*. The panel opens over the form with one numbered empty row. No software or hardware fields for any category |
+| 2 | In the panel, click **+ Add row** twice, type in rows 2 and 3, delete row 1, and click **Done** | Two rows, numbered 1 and 2, with the typed text kept; the card lists both |
 | 3 | Submit with the Scope table empty | *Add at least one configuration item under Scope* |
 | 4 | Fill only the Baseline box of a row and Submit | *Every Scope row needs a configuration item* |
 | 5 | Submit with three rows and one extra empty row | Submitted. In SharePoint, **ScopeItems** holds the three rows only |
 | 6 | Leave *Other components / PPS / interfaces* empty and submit | Submitted; it's optional |
 | 7 | Check the new-request email | A Scope table with the three rows, and the *Other components / PPS / interfaces* line |
-| 8 | Open the request (in *Requested*) | The three rows show and can be edited; **Save changes** saves them |
+| 8 | Open the request (in *Requested*) | The card lists the three rows; **Edit scope** opens them for editing, and **Save changes** saves them |
 | 9 | Change a row and **Save changes** | History shows *✎ Scope updated* |
-| 10 | Move the request to the CAB | The table is read-only; no trash icons or **+ Add row** |
+| 10 | Move the request to the CAB | The card lists the rows, with no **Edit scope** button |
 | 11 | Approve it at CAB and Move | The CM-3 form has the three rows in section 4, numbered 1–3, and *Other components / PPS / interfaces in scope* filled (or *None*) |
 | 12 | Take it to Implementation | The table is editable again; the implementer can add a row and save |
 | 13 | Click **✔ Completed** | The CMDB tasker email has the Scope table |
 | 14 | Close it and open the archive PDF | A *Scope* section with the rows and *CMDB updated* |
 | 15 | Open an older request in *Requested* that was submitted before this update, and click **Move** | *Add at least one configuration item under Scope before moving on* until a row is added |
-| 16 | A request with 12 rows | The table shows 8 rows and scrolls; the CM-3 form has all 12 |
+| 16 | A request with 12 rows | The panel scrolls; the card lists all 12; the CM-3 form has all 12 |
+| 17 | Scroll the form down, then click **Edit scope** | The panel opens centred on the screen, covering the form; the form behind it can't be clicked until **Done** |
 
 ---
 
@@ -460,12 +521,15 @@ New lists built with [Provision-ChangeRequestLists.ps1](Provision-ChangeRequestL
 |---|---|---|
 | *Name isn't valid: colScopeNew* (or `colScopeDetail`) | The collection is only created when a request is opened, so Studio doesn't know it yet | Press **F5** and open a request (or click **+ Request a New Change**) once. The error clears |
 | The table is empty on New Request | `btnNew` doesn't create the first row | Add the `ClearCollect(colScopeNew, …)` line to `btnNew` › OnSelect (2g), before `Navigate` |
-| Typed text disappears when a row is added or removed | The text boxes' **OnChange** isn't set, or names the wrong field | Set OnChange on all three boxes (2d) with `Item`, `Baseline` and `Change` respectively |
+| Typed text disappears when a row is added or removed, or after **Done** | The text boxes' **OnChange** isn't set, or names the wrong field | Set OnChange on all three boxes (2e) with `Item`, `Baseline` and `Change` respectively |
 | A red error on the card after deleting the text box | A property still names the deleted `DataCardValue…` | Click the error. Usually it's **Update** (2f) or the error label's **Y**: delete the error label too |
-| The card overlaps the next field, or leaves a gap | The card's **Height** isn't set | Set **Height** as in 2e (New Request) or 3b (detail screen) |
-| **ScopeItems** stays empty after Submit | The card's **Update** doesn't name `galScopeNew` and its text boxes | Check the names in 2f match the controls exactly |
+| The card overlaps the next field, or leaves a gap | The card's **Height** isn't set, or the summary label's **AutoHeight** is off | Set **Height** as in 2c (New Request) or 3b (detail screen), and **AutoHeight** `true` on the summary label |
+| **ScopeItems** stays empty after Submit | The card's **Update** doesn't read `colScopeNew` | Check **Update** matches 2f exactly |
 | *ParseJSON* error when a request opens | **ScopeItems** has text that isn't a list of rows, for example typed straight into SharePoint | Clear the value in SharePoint and add the rows in the app |
-| The detail table is editable at every stage | The text boxes' **DisplayMode** isn't set | Set it to `crdScopeDetail.DisplayMode` (3b) |
+| **Edit scope** shows at every stage on the detail screen | Its **Visible** isn't set | Set it to `crdScopeDetail.DisplayMode = DisplayMode.Edit` (3b) |
+| A gallery inserted with the card selected lands on the screen, not in the card | Power Apps doesn't allow galleries inside form cards | That's expected: the gallery goes in the panel's white box (2e), not in the card |
+| The panel opens behind the form, or parts of the screen show on top of it | The panel container isn't in front | Select `conScopeN` (or `conScopeD`) and **⋯ › Reorder › Bring to front**. It must be at the top of the screen's list in the Tree view |
+| The panel's controls landed outside the white box | They were inserted with the screen or the outer container selected | Cut them (**Ctrl+X**), select `conScopeBoxN`, and paste (**Ctrl+V**) |
 | Emails or the archive show no rows | The flow's **From** doesn't read ScopeItems | Open **Get item** (or the trigger) › **Show raw outputs**, check `ScopeItems` is there, and compare with the From expression |
 | *The template language function 'json' expects…* in a flow | ScopeItems has something that isn't valid JSON | Check the value in SharePoint; it should start with `[` |
 | The CM-3 form still shows `{{CI1Name}}` | The old template is still in **Change Templates** | Upload the new **CR-Template.docx** with **Replace** (8a) |
