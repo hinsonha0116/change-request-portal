@@ -226,8 +226,6 @@ ForAll(galScopeNew.AllItems As r,
 Set(varScopeOpenN, false)
 ```
 
-On the detail screen (3b), use the **D** names and `colScopeDetail` throughout, and `varScopeOpenD` in **Done**.
-
 ### 2f. Save the rows (`crdScopeNew` › Update)
 Saves the rows that have anything in them, as text. Empty rows are left out, and an empty table saves nothing:
 ```powerfx
@@ -297,30 +295,142 @@ With({rows: Filter(
 ```
 
 ### 3b. Summary, Edit scope button and panel
-**Do 3c first**, so Power Apps knows `colScopeDetail`'s columns before anything else names it (see the start of 2c).
+**Do 3c first**, so Power Apps knows `colScopeDetail`'s columns before anything below names it. Otherwise the formulas show *Baseline*, *Change* and *Trim* as not recognized.
 
-Build them exactly as in 2c, 2d and 2e, on **DetailScreen**, with these names:
+**1. The summary and the Edit scope button (in the card).** Select `crdScopeDetail` and insert a **Text label** and a **Button**. They take the card as their parent. In the formulas, replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey31`.
 
-| New Request (Step 2) | Detail screen |
+| # | Insert | Rename to | Properties |
+|---|---|---|---|
+| 1 | Text label | `lblScopeSummaryD` | Text: see below · X `DataCardKey`**N**`.X` · Y `DataCardKey`**N**`.Y + DataCardKey`**N**`.Height + 4` · Width `Parent.Width - 48` · **AutoHeight** `true` · Size `FormValueSize` |
+| 2 | Button | `btnEditScopeD` | Text: `"✎ Edit scope"` · X `lblScopeSummaryD.X` · Y `lblScopeSummaryD.Y + lblScopeSummaryD.Height + 6` · Width `140` · Height `32` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · **Visible** `crdScopeDetail.DisplayMode = DisplayMode.Edit` · OnSelect: `Set(varScopeOpenD, true)` |
+
+**Visible** shows **Edit scope** only to the CM team, and not once the request is closed (the card's DisplayMode, 3a).
+
+**`lblScopeSummaryD` › Text.** One numbered line per row that has a configuration item:
+```powerfx
+With({r: Filter(colScopeDetail, !IsBlank(Trim(Item)))},
+    If(IsEmpty(r),
+        If(crdScopeDetail.DisplayMode = DisplayMode.Edit,
+            "No configuration items yet. Click Edit scope to add them.",
+            "None recorded."),
+        Concat(
+            ForAll(Sequence(CountRows(r)),
+                With({x: Index(r, Value)},
+                    Value & ".  " & x.Item &
+                    If(IsBlank(Trim(x.Baseline)), "", "  ·  " & x.Baseline) &
+                    If(IsBlank(Trim(x.Change)), "", "  →  " & x.Change))),
+            Value, Char(10))))
+```
+
+**`crdScopeDetail` › Height.** Fits the summary, and the button when it shows:
+```powerfx
+If(btnEditScopeD.Visible, btnEditScopeD.Y + btnEditScopeD.Height, lblScopeSummaryD.Y + lblScopeSummaryD.Height) + 8
+```
+
+**2. The panel (on the screen, not in the form).**
+1. Click **DetailScreen** in the Tree view, so nothing in the form is selected.
+2. **+ Insert › Layout › Container.** Rename it `conScopeD` and set:
+
+   | Property | Value |
+   |---|---|
+   | X / Y | `0` / `0` |
+   | Width / Height | `Parent.Width` / `Parent.Height` |
+   | Visible | `varScopeOpenD` |
+   | Fill | `RGBA(0, 0, 0, 0.4)` |
+
+3. **Bring it to the front:** with `conScopeD` selected, **⋯ › Reorder › Bring to front**. In the Tree view it must be at the **top** of DetailScreen's list, so it covers everything else on the screen, the action buttons and notes included.
+4. **Block clicks to the screen behind it.** Select `conScopeD` and insert a **Rectangle** into it. Rename it `recScopeDimD` and set X `0` · Y `0` · Width `Parent.Width` · Height `Parent.Height` · Fill `RGBA(0, 0, 0, 0)`.
+5. **The white box.** Select `conScopeD` again and insert another **Container** into it. Rename it `conScopeBoxD`, and set:
+
+   | Property | Value |
+   |---|---|
+   | Width | `Min(Parent.Width - 80, 1100)` |
+   | Height | `Min(Parent.Height - 80, 560)` |
+   | X | `(Parent.Width - Self.Width) / 2` |
+   | Y | `(Parent.Height - Self.Height) / 2` |
+   | Fill | `Color.White` |
+   | DropShadow | `DropShadow.Bold` |
+
+   It must be **below** `recScopeDimD` in the Tree view (that is, in front of it). If it isn't, select it and **⋯ › Reorder › Bring to front**.
+
+**3. Title and headings.** Select `conScopeBoxD` before inserting each of these, so they go into the box:
+
+| # | Insert | Rename to | Properties |
+|---|---|---|---|
+| 1 | Text label | `lblScopeTitleD` | Text `"Scope: what is changing"` · X `20` · Y `14` · Width `Parent.Width - 40` · Height `30` · Size `14` · FontWeight `FontWeight.Semibold` |
+| 2 | Text label | `lblScopeTipD` | Text `"One row per configuration item. Rows left empty are ignored."` · X `20` · Y `44` · Width `Parent.Width - 40` · Height `22` · Size `10` · Color `RGBA(0,0,0,0.6)` |
+| 3 | Text label | `lblScopeHdrItemD` | Text `"Configuration item"` · X `galScopeDetail.X + 34` · Y `74` · Width `(galScopeDetail.TemplateWidth - 76) * 0.3` · Height `20` |
+| 4 | Text label | `lblScopeHdrBaseD` | Text `"Make / model / version (baseline)"` · X `lblScopeHdrItemD.X + lblScopeHdrItemD.Width + 6` · Y `74` · Width `(galScopeDetail.TemplateWidth - 76) * 0.35` · Height `20` |
+| 5 | Text label | `lblScopeHdrChangeD` | Text `"What will differ"` · X `lblScopeHdrBaseD.X + lblScopeHdrBaseD.Width + 6` · Y `74` · Width `(galScopeDetail.TemplateWidth - 76) * 0.35` · Height `20` |
+
+On the three headings, set **Size** `10`, **FontWeight** `FontWeight.Semibold` and **Color** `RGBA(0,0,0,0.6)`. They show a red error until `galScopeDetail` exists, which is expected.
+
+**4. The gallery.** Select `conScopeBoxD`, then **+ Insert › Blank vertical gallery**. Rename it `galScopeDetail` and set:
+
+| Property | Value |
 |---|---|
-| `lblScopeSummaryN` · `btnEditScopeN` | `lblScopeSummaryD` · `btnEditScopeD` |
-| `varScopeOpenN` (Edit scope, panel Visible, Done) | `varScopeOpenD` |
-| `conScopeN` · `recScopeDimN` · `conScopeBoxN` | `conScopeD` · `recScopeDimD` · `conScopeBoxD` |
-| `lblScopeTitleN` · `lblScopeTipN` · `lblScopeHdrItemN` · `lblScopeHdrBaseN` · `lblScopeHdrChangeN` | `lblScopeTitleD` · `lblScopeTipD` · `lblScopeHdrItemD` · `lblScopeHdrBaseD` · `lblScopeHdrChangeD` |
-| `galScopeNew` | `galScopeDetail` |
-| `colScopeNew` (everywhere: summary, Items, trash icon, + Add row, Done) | `colScopeDetail` |
-| `lblScopeNoN` · `txtScopeItemN` · `txtScopeBaseN` · `txtScopeChangeN` · `icoScopeDelN` | `lblScopeNoD` · `txtScopeItemD` · `txtScopeBaseD` · `txtScopeChangeD` · `icoScopeDelD` |
-| `btnAddScopeN` · `btnScopeDoneN` | `btnAddScopeD` · `btnScopeDoneD` |
+| Items | `colScopeDetail` |
+| X / Y | `20` / `96` |
+| Width | `Parent.Width - 40` |
+| Height | `Parent.Height - Self.Y - 64` |
+| TemplateSize | `40` |
+| TemplatePadding | `0` |
+| ShowScrollbar | `true` |
 
-**Plus, so only the CM team sees Edit scope:**
+**Items** is the collection itself, not a table built from it, so the gallery doesn't redraw while you move between boxes. Each row's number is kept in the collection (`No`).
 
-| Control | Property | Value |
-|---|---|---|
-| `btnEditScopeD` | Visible | `crdScopeDetail.DisplayMode = DisplayMode.Edit` |
-| `lblScopeSummaryD` | Text | as in 2c, with `colScopeDetail`, and the empty-table text changed to `If(crdScopeDetail.DisplayMode = DisplayMode.Edit, "No configuration items yet. Click Edit scope to add them.", "None recorded.")` |
-| `crdScopeDetail` | Height | `If(btnEditScopeD.Visible, btnEditScopeD.Y + btnEditScopeD.Height, lblScopeSummaryD.Y + lblScopeSummaryD.Height) + 8` |
+> **To see the panel while you build it,** press **F5**, open a request as a CM, click **Edit scope**, then press **Esc**. The panel stays open in Studio. Close it afterwards with **Done** in preview.
 
-Make sure `conScopeD` is at the **top** of DetailScreen's list in the Tree view (**⋯ › Reorder › Bring to front**), so it covers everything else on the screen, the buttons and notes included.
+**5. The row.** Click the first row of **galScopeDetail** so its template is selected (pencil icon ✎), or select `galScopeDetail` in the Tree view, and insert:
+
+| # | Insert | Rename to | Properties |
+|---|---|---|---|
+| 1 | Text label | `lblScopeNoD` | Text: `ThisItem.No` · X `0` · Y `4` · Width `30` · Height `32` · Align `Align.Center` · Size `FormValueSize` |
+| 2 | Text input | `txtScopeItemD` | Default: `ThisItem.Item` · HintText: `"e.g. Core switch 1, Adobe Acrobat Pro"` · X `34` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.3` · Height `32` · Size `FormValueSize` |
+| 3 | Text input | `txtScopeBaseD` | Default: `ThisItem.Baseline` · HintText: `"Make, model, version, S/N"` · X `txtScopeItemD.X + txtScopeItemD.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` |
+| 4 | Text input | `txtScopeChangeD` | Default: `ThisItem.Change` · HintText: `"e.g. IOS-XE 17.9.5, new S/N"` · X `txtScopeBaseD.X + txtScopeBaseD.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` |
+| 5 | Icons › Trash | `icoScopeDelD` | X `Parent.TemplateWidth - 34` · Y `8` · Width `24` · Height `24` · Color `RGBA(0,0,0,0.5)` · Tooltip `"Remove this row"` · Visible: `CountRows(colScopeDetail) > 1` · OnSelect: see below |
+
+Check that all five are indented under `galScopeDetail` in the Tree view.
+
+**The text boxes have no OnChange.** What's typed is copied into `colScopeDetail` only when **+ Add row**, **Done** or a trash icon is clicked. Saving on every change would make the gallery redraw each time you leave a box, so you'd have to click twice to type.
+
+**`icoScopeDelD` › OnSelect.** Copies every row's boxes into the collection, removes this row, then renumbers the rest 1, 2, 3:
+```powerfx
+ForAll(galScopeDetail.AllItems As r,
+    Patch(colScopeDetail, LookUp(colScopeDetail, Id = r.Id),
+        {Item: r.txtScopeItemD.Text, Baseline: r.txtScopeBaseD.Text, Change: r.txtScopeChangeD.Text}));
+Remove(colScopeDetail, LookUp(colScopeDetail, Id = ThisItem.Id));
+ClearCollect(colScopeTmp, ForAll(Sequence(CountRows(colScopeDetail)), Patch(Index(colScopeDetail, Value), {No: Value})));
+ClearCollect(colScopeDetail, colScopeTmp)
+```
+
+The trash icon is hidden while there's only one row, so the table never disappears.
+
+**6. The buttons.** Select `conScopeBoxD` (not the gallery) and insert two **Buttons**:
+
+| Rename to | Properties |
+|---|---|
+| `btnAddScopeD` | Text `"+ Add row"` · X `20` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · OnSelect: see below |
+| `btnScopeDoneD` | Text `"Done"` · X `Parent.Width - 140` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `ColorValue("#1E3A6B")` · Color `Color.White` · Size `10` · OnSelect: see below |
+
+Both buttons first copy what's in every row's boxes into `colScopeDetail`, then do their job. **Done** only closes the panel; the rows are saved to the request when you click **Save changes**.
+
+**`btnAddScopeD` › OnSelect:**
+```powerfx
+ForAll(galScopeDetail.AllItems As r,
+    Patch(colScopeDetail, LookUp(colScopeDetail, Id = r.Id),
+        {Item: r.txtScopeItemD.Text, Baseline: r.txtScopeBaseD.Text, Change: r.txtScopeChangeD.Text}));
+Collect(colScopeDetail, {Id: GUID(), No: CountRows(colScopeDetail) + 1, Item: "", Baseline: "", Change: ""})
+```
+
+**`btnScopeDoneD` › OnSelect:**
+```powerfx
+ForAll(galScopeDetail.AllItems As r,
+    Patch(colScopeDetail, LookUp(colScopeDetail, Id = r.Id),
+        {Item: r.txtScopeItemD.Text, Baseline: r.txtScopeBaseD.Text, Change: r.txtScopeChangeD.Text}));
+Set(varScopeOpenD, false)
+```
 
 ### 3c. Load the rows when a request opens (`DetailScreen` › OnVisible)
 Add this to the **end** of **DetailScreen › OnVisible**, after the `Set(varNoteTab, …)` line (put a `;` at the end of that line first):
