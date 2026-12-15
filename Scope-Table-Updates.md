@@ -89,7 +89,14 @@ The software and hardware fields are replaced by one **Scope** table, laid out l
 > **A red error after deleting the text box** means something in the card still names it. Click the error, and set that property as shown in this step.
 
 ### 2c. The summary and the Edit scope button (in the card)
-Select `crdScopeNew` and insert a **Text label** and a **Button**. They take the card as their parent. In the formulas, replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey27`.
+**First, create the collection.** Power Apps works out a collection's columns from the formula that creates it, so do this before anything else names `colScopeNew`. Otherwise the formulas below show *Baseline*, *Change* and *Trim* as not recognized. On **BoardScreen**, open **`btnNew` › OnSelect** and add these lines just **before** `Navigate(NewScreen, …)`:
+```powerfx
+ClearCollect(colScopeNew, {Id: GUID(), No: 1, Item: "", Baseline: "", Change: ""});
+Set(varScopeOpenN, false);
+```
+If anything else opens NewScreen (for example a button on the Schedule screen), add the same lines there. They also start each new request with one empty row and the panel closed.
+
+Then select `crdScopeNew` and insert a **Text label** and a **Button**. They take the card as their parent. In the formulas, replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey27`.
 
 | # | Insert | Rename to | Properties |
 |---|---|---|---|
@@ -160,7 +167,7 @@ On the three headings, set **Size** `10`, **FontWeight** `FontWeight.Semibold` a
 
 | Property | Value |
 |---|---|
-| Items | `ForAll(Sequence(CountRows(colScopeNew)), Patch(Index(colScopeNew, Value), {No: Value}))` |
+| Items | `colScopeNew` |
 | X / Y | `20` / `96` |
 | Width | `Parent.Width - 40` |
 | Height | `Parent.Height - Self.Y - 64` |
@@ -168,21 +175,28 @@ On the three headings, set **Size** `10`, **FontWeight** `FontWeight.Semibold` a
 | TemplatePadding | `0` |
 | ShowScrollbar | `true` |
 
-**Items** numbers the rows 1, 2, 3 and so on. The gallery fills the box, and scrolls when there are more rows than fit.
+**Items** is the collection itself, not a table built from it. That way, saving one box doesn't make the whole gallery redraw, which would take the cursor out of the box you just clicked and make you click twice. Each row's number is kept in the collection (`No`), and renumbered when a row is removed. The gallery fills the box, and scrolls when there are more rows than fit.
 
 **The row.** Click the first row of **galScopeNew** so its template is selected (pencil icon ✎), and insert:
 
 | # | Insert | Rename to | Properties |
 |---|---|---|---|
 | 1 | Text label | `lblScopeNoN` | Text: `ThisItem.No` · X `0` · Y `4` · Width `30` · Height `32` · Align `Align.Center` · Size `FormValueSize` |
-| 2 | Text input | `txtScopeItemN` | Default: `ThisItem.Item` · HintText: `"e.g. Core switch 1, Adobe Acrobat Pro"` · X `34` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.3` · Height `32` · Size `FormValueSize` · OnChange: see below |
-| 3 | Text input | `txtScopeBaseN` | Default: `ThisItem.Baseline` · HintText: `"Make, model, version, S/N"` · X `txtScopeItemN.X + txtScopeItemN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` · OnChange: see below |
-| 4 | Text input | `txtScopeChangeN` | Default: `ThisItem.Change` · HintText: `"e.g. IOS-XE 17.9.5, new S/N"` · X `txtScopeBaseN.X + txtScopeBaseN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` · OnChange: see below |
-| 5 | Icons › Trash | `icoScopeDelN` | X `Parent.TemplateWidth - 34` · Y `8` · Width `24` · Height `24` · Color `RGBA(0,0,0,0.5)` · Tooltip `"Remove this row"` · Visible: `CountRows(colScopeNew) > 1` · OnSelect: `Remove(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id))` |
+| 2 | Text input | `txtScopeItemN` | Default: `ThisItem.Item` · HintText: `"e.g. Core switch 1, Adobe Acrobat Pro"` · X `34` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.3` · Height `32` · Size `FormValueSize` |
+| 3 | Text input | `txtScopeBaseN` | Default: `ThisItem.Baseline` · HintText: `"Make, model, version, S/N"` · X `txtScopeItemN.X + txtScopeItemN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` |
+| 4 | Text input | `txtScopeChangeN` | Default: `ThisItem.Change` · HintText: `"e.g. IOS-XE 17.9.5, new S/N"` · X `txtScopeBaseN.X + txtScopeBaseN.Width + 6` · Y `4` · Width `(Parent.TemplateWidth - 76) * 0.35` · Height `32` · Size `FormValueSize` |
+| 5 | Icons › Trash | `icoScopeDelN` | X `Parent.TemplateWidth - 34` · Y `8` · Width `24` · Height `24` · Color `RGBA(0,0,0,0.5)` · Tooltip `"Remove this row"` · Visible: `CountRows(colScopeNew) > 1` · OnSelect: see below |
 
-**OnChange** on each text input saves what's typed into the row. Use the matching field: `Item`, `Baseline` or `Change`:
+**The text boxes have no OnChange.** What's typed is copied into `colScopeNew` only when a button in the panel is clicked: **+ Add row**, **Done** or a trash icon. Saving on every change would make the gallery redraw each time you leave a box, taking the cursor out of the box you just clicked, so you'd have to click twice. If you added OnChange formulas earlier, delete them.
+
+**`icoScopeDelN` › OnSelect.** Copies every row's boxes into the collection, removes this row, then renumbers the rest 1, 2, 3:
 ```powerfx
-Patch(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id), {Item: Self.Text})
+ForAll(galScopeNew.AllItems As r,
+    Patch(colScopeNew, LookUp(colScopeNew, Id = r.Id),
+        {Item: r.txtScopeItemN.Text, Baseline: r.txtScopeBaseN.Text, Change: r.txtScopeChangeN.Text}));
+Remove(colScopeNew, LookUp(colScopeNew, Id = ThisItem.Id));
+ClearCollect(colScopeTmp, ForAll(Sequence(CountRows(colScopeNew)), Patch(Index(colScopeNew, Value), {No: Value})));
+ClearCollect(colScopeNew, colScopeTmp)
 ```
 
 The trash icon is hidden while there's only one row, so the table never disappears.
@@ -191,10 +205,28 @@ The trash icon is hidden while there's only one row, so the table never disappea
 
 | Rename to | Properties |
 |---|---|
-| `btnAddScopeN` | Text `"+ Add row"` · X `20` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · OnSelect: `Collect(colScopeNew, {Id: GUID(), Item: "", Baseline: "", Change: ""})` |
-| `btnScopeDoneN` | Text `"Done"` · X `Parent.Width - 140` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `ColorValue("#1E3A6B")` · Color `Color.White` · Size `10` · OnSelect: `Set(varScopeOpenN, false)` |
+| `btnAddScopeN` | Text `"+ Add row"` · X `20` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · OnSelect: see below |
+| `btnScopeDoneN` | Text `"Done"` · X `Parent.Width - 140` · Y `Parent.Height - 50` · Width `120` · Height `34` · Fill `ColorValue("#1E3A6B")` · Color `Color.White` · Size `10` · OnSelect: see below |
 
-Clicking **Done** (or any button) takes the cursor out of the box being typed in, which runs its OnChange first, so the last thing typed is kept.
+Both buttons first copy what's in **every** row's boxes into `colScopeNew`, then do their job. Adding a row redraws the gallery, and without the copy, what's been typed would be lost. **Done** is also what saves the rows for Submit: the panel covers the form, so it always has to be closed with Done first.
+
+**`btnAddScopeN` › OnSelect:**
+```powerfx
+ForAll(galScopeNew.AllItems As r,
+    Patch(colScopeNew, LookUp(colScopeNew, Id = r.Id),
+        {Item: r.txtScopeItemN.Text, Baseline: r.txtScopeBaseN.Text, Change: r.txtScopeChangeN.Text}));
+Collect(colScopeNew, {Id: GUID(), No: CountRows(colScopeNew) + 1, Item: "", Baseline: "", Change: ""})
+```
+
+**`btnScopeDoneN` › OnSelect:**
+```powerfx
+ForAll(galScopeNew.AllItems As r,
+    Patch(colScopeNew, LookUp(colScopeNew, Id = r.Id),
+        {Item: r.txtScopeItemN.Text, Baseline: r.txtScopeBaseN.Text, Change: r.txtScopeChangeN.Text}));
+Set(varScopeOpenN, false)
+```
+
+On the detail screen (3b), use the **D** names and `colScopeDetail` throughout, and `varScopeOpenD` in **Done**.
 
 ### 2f. Save the rows (`crdScopeNew` › Update)
 Saves the rows that have anything in them, as text. Empty rows are left out, and an empty table saves nothing:
@@ -206,12 +238,7 @@ With({rows: Filter(
 ```
 
 ### 2g. Start each new request with one empty row, and check it on Submit
-1. **`btnNew` › OnSelect** (BoardScreen): add these lines just **before** `Navigate(NewScreen, …)`:
-   ```powerfx
-   ClearCollect(colScopeNew, {Id: GUID(), Item: "", Baseline: "", Change: ""});
-   Set(varScopeOpenN, false);
-   ```
-   If anything else opens NewScreen (for example a button on the Schedule screen), add the same lines there.
+1. **`btnNew` › OnSelect:** the `ClearCollect(colScopeNew, …)` and `Set(varScopeOpenN, false)` lines from the start of 2c. Check they're there.
 
 2. **`btnSubmit` › OnSelect:** add these two checks just **before** the `!frmNew.Valid` line:
    ```powerfx
@@ -270,6 +297,8 @@ With({rows: Filter(
 ```
 
 ### 3b. Summary, Edit scope button and panel
+**Do 3c first**, so Power Apps knows `colScopeDetail`'s columns before anything else names it (see the start of 2c).
+
 Build them exactly as in 2c, 2d and 2e, on **DetailScreen**, with these names:
 
 | New Request (Step 2) | Detail screen |
@@ -279,7 +308,7 @@ Build them exactly as in 2c, 2d and 2e, on **DetailScreen**, with these names:
 | `conScopeN` · `recScopeDimN` · `conScopeBoxN` | `conScopeD` · `recScopeDimD` · `conScopeBoxD` |
 | `lblScopeTitleN` · `lblScopeTipN` · `lblScopeHdrItemN` · `lblScopeHdrBaseN` · `lblScopeHdrChangeN` | `lblScopeTitleD` · `lblScopeTipD` · `lblScopeHdrItemD` · `lblScopeHdrBaseD` · `lblScopeHdrChangeD` |
 | `galScopeNew` | `galScopeDetail` |
-| `colScopeNew` (everywhere: summary, Items, OnChange, trash icon, + Add row) | `colScopeDetail` |
+| `colScopeNew` (everywhere: summary, Items, trash icon, + Add row, Done) | `colScopeDetail` |
 | `lblScopeNoN` · `txtScopeItemN` · `txtScopeBaseN` · `txtScopeChangeN` · `icoScopeDelN` | `lblScopeNoD` · `txtScopeItemD` · `txtScopeBaseD` · `txtScopeChangeD` · `icoScopeDelD` |
 | `btnAddScopeN` · `btnScopeDoneN` | `btnAddScopeD` · `btnScopeDoneD` |
 
@@ -297,13 +326,16 @@ Make sure `conScopeD` is at the **top** of DetailScreen's list in the Tree view 
 Add this to the **end** of **DetailScreen › OnVisible**, after the `Set(varNoteTab, …)` line (put a `;` at the end of that line first):
 ```powerfx
 Set(varScopeOpenD, false);
-ClearCollect(colScopeDetail,
-    ForAll(Table(ParseJSON(Coalesce(varCR.ScopeItems, "[]"))),
-        {Id: GUID(),
-         Item:     Text(ThisRecord.Value.Item),
-         Baseline: Text(ThisRecord.Value.Baseline),
-         Change:   Text(ThisRecord.Value.Change)}));
-If(IsEmpty(colScopeDetail), Collect(colScopeDetail, {Id: GUID(), Item: "", Baseline: "", Change: ""}))
+With({t: Table(ParseJSON(Coalesce(varCR.ScopeItems, "[]")))},
+    ClearCollect(colScopeDetail,
+        ForAll(Sequence(CountRows(t)),
+            With({v: Index(t, Value).Value},
+                {Id: GUID(),
+                 No:       Value,
+                 Item:     Text(v.Item),
+                 Baseline: Text(v.Baseline),
+                 Change:   Text(v.Change)}))));
+If(IsEmpty(colScopeDetail), Collect(colScopeDetail, {Id: GUID(), No: 1, Item: "", Baseline: "", Change: ""}))
 ```
 A request with no rows yet, such as an older one, opens the panel with one empty row.
 
@@ -520,8 +552,10 @@ New lists built with [Provision-ChangeRequestLists.ps1](Provision-ChangeRequestL
 | Problem | Cause | Fix |
 |---|---|---|
 | *Name isn't valid: colScopeNew* (or `colScopeDetail`) | The collection is only created when a request is opened, so Studio doesn't know it yet | Press **F5** and open a request (or click **+ Request a New Change**) once. The error clears |
+| *Baseline*, *Change* or *Trim* not recognized in the summary or the Update | The collection's first `ClearCollect` isn't built yet, so Power Apps only knows the columns other formulas mention | Add the `btnNew` lines from the start of 2c (or DetailScreen's OnVisible, 3c). The errors clear |
 | The table is empty on New Request | `btnNew` doesn't create the first row | Add the `ClearCollect(colScopeNew, …)` line to `btnNew` › OnSelect (2g), before `Navigate` |
-| Typed text disappears when a row is added or removed, or after **Done** | The text boxes' **OnChange** isn't set, or names the wrong field | Set OnChange on all three boxes (2e) with `Item`, `Baseline` and `Change` respectively |
+| Typed text disappears when a row is added or removed, or after **Done** | The button's `ForAll(galScopeNew.AllItems …)` part is missing, or names the wrong box for a field | Check **+ Add row**, **Done** and the trash icon against 2e: `Item` from `txtScopeItemN`, `Baseline` from `txtScopeBaseN`, `Change` from `txtScopeChangeN` |
+| You have to click twice to type in a box | The text boxes have OnChange formulas, or **Items** isn't just `colScopeNew` | Delete the OnChange formulas, and set Items to `colScopeNew` (2e) |
 | A red error on the card after deleting the text box | A property still names the deleted `DataCardValue…` | Click the error. Usually it's **Update** (2f) or the error label's **Y**: delete the error label too |
 | The card overlaps the next field, or leaves a gap | The card's **Height** isn't set, or the summary label's **AutoHeight** is off | Set **Height** as in 2c (New Request) or 3b (detail screen), and **AutoHeight** `true` on the summary label |
 | **ScopeItems** stays empty after Submit | The card's **Update** doesn't read `colScopeNew` | Check **Update** matches 2f exactly |
