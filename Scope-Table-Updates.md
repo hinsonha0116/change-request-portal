@@ -267,7 +267,7 @@ On the **AffectedSystems card**:
 
 ## Step 3 — Detail screen (`frmDetail`)
 
-The detail screen works the same way, with its own collection (`colScopeDetail`), its own variable (`varScopeOpenD`) and its own control names ending in **D**. The **Edit scope** button only shows while the table can be edited. At other stages the card just lists the rows.
+The detail screen works the same way, with its own collection (`colScopeDetail`), its own variable (`varScopeOpenD`) and its own control names ending in **D**. **Once a request is submitted, only the CM team can change its Scope.** CMs can edit it at every stage until the request is closed. Everyone else, the requester and the implementer included, sees the rows but no **Edit scope** button.
 
 ### 3a. Remove the old fields, add the Scope card
 1. **Edit fields:** remove the same seven fields as in 2a.
@@ -280,10 +280,10 @@ The detail screen works the same way, with its own collection (`colScopeDetail`)
    | WidthFit | `false` |
    | Width | `frmDetail.Width - 40` |
    | Required | `false` |
-   | DisplayMode | `If(varCR.Stage.Value in ["Requested", "Implementation"], DisplayMode.Edit, DisplayMode.View)` |
+   | DisplayMode | `If(IsCM && varCR.Stage.Value <> "Close", DisplayMode.Edit, DisplayMode.View)` |
    | Update | see below. Set it before deleting the text box |
 
-   **DisplayMode** keeps the table editable while the request is in *Requested*, and again in *Implementation*, so the implementer can correct it to what was actually installed. This is the same rule the software and hardware fields had.
+   **DisplayMode** makes the table editable for the CM team (`IsCM`) at every stage except *Close*, and read-only for everyone else. If the requester or the implementer needs a row changed, for example to match what was actually installed, they ask a CM, or note it in a comment.
 
 5. Delete the `ErrorMessage…` label and the `DataCardValue…` text box, as in 2b step 6.
 6. Set the card's label as in 2b step 7.
@@ -312,7 +312,7 @@ Build them exactly as in 2c, 2d and 2e, on **DetailScreen**, with these names:
 | `lblScopeNoN` · `txtScopeItemN` · `txtScopeBaseN` · `txtScopeChangeN` · `icoScopeDelN` | `lblScopeNoD` · `txtScopeItemD` · `txtScopeBaseD` · `txtScopeChangeD` · `icoScopeDelD` |
 | `btnAddScopeN` · `btnScopeDoneN` | `btnAddScopeD` · `btnScopeDoneD` |
 
-**Plus, so the rows can only be changed in Requested and Implementation:**
+**Plus, so only the CM team sees Edit scope:**
 
 | Control | Property | Value |
 |---|---|---|
@@ -347,14 +347,15 @@ In the `"advance"` section, add this rule as the **first** check, just after `If
                 cur.Name = "Requested" && IsBlank(varCR.ScopeItems),
                     Notify("Add at least one configuration item under Scope before moving on.", NotificationType.Error),
 ```
-This catches older requests submitted before the table existed.
+This catches older requests submitted before the table existed. A CM adds the rows (**Edit scope**), saves, and moves it again.
 
 ### 3e. Other components / PPS / interfaces
 On the detail screen's **AffectedSystems card**, set the label's **Text** = `"Other components / PPS / interfaces"`. Keep its **Visible** rule. Set its **Required** = `false` if it isn't already.
 
 **Check:**
-- Open a request in *Requested*. The card lists its rows. **Edit scope** opens the panel, where you can add, change and remove rows. Click **Done**, then **Save changes**.
-- Open a request in *Change Advisory Board*. The card lists the rows, with no **Edit scope** button.
+- **As a CM,** open a request at any stage before *Close*. The card lists its rows. **Edit scope** opens the panel, where you can add, change and remove rows. Click **Done**, then **Save changes**.
+- **As someone who isn't on the CM team** (for example the requester), open the same request. The card lists the rows, with no **Edit scope** button, at every stage, *Requested* included.
+- **As a CM,** open a closed request. No **Edit scope** button.
 
 ---
 
@@ -512,7 +513,7 @@ Requests already past *Requested* keep their old software and hardware values in
 2. For each request with values, note them. Then in the app, open the request and add the rows:
    - **Software:** Configuration item = software name · Baseline = current version · What will differ = new version
    - **Hardware:** one row per device. Configuration item = what it is, e.g. *Core switch 1* · Baseline = make, model and S/N · What will differ = the replacement S/N, if any
-3. The table can only be edited in *Requested* and *Implementation*. For a request at another stage, a CM adds the rows the next time it reaches Implementation, before the CMDB tasker goes out.
+3. Only the CM team can edit the table once a request is submitted, at any stage before *Close*, so a CM adds the rows. Do it before the CMDB tasker goes out.
 
 Closed requests don't need copying: their archive PDF already has the old details.
 
@@ -534,11 +535,11 @@ New lists built with [Provision-ChangeRequestLists.ps1](Provision-ChangeRequestL
 | 5 | Submit with three rows and one extra empty row | Submitted. In SharePoint, **ScopeItems** holds the three rows only |
 | 6 | Leave *Other components / PPS / interfaces* empty and submit | Submitted; it's optional |
 | 7 | Check the new-request email | A Scope table with the three rows, and the *Other components / PPS / interfaces* line |
-| 8 | Open the request (in *Requested*) | The card lists the three rows; **Edit scope** opens them for editing, and **Save changes** saves them |
+| 8 | Open the request (in *Requested*) as the requester, then as a CM | Requester: the card lists the three rows, with no **Edit scope**. CM: **Edit scope** opens them for editing, and **Save changes** saves them |
 | 9 | Change a row and **Save changes** | History shows *✎ Scope updated* |
-| 10 | Move the request to the CAB | The card lists the rows, with no **Edit scope** button |
+| 10 | Move the request to the CAB | As a CM, **Edit scope** is still there. As anyone else, the card lists the rows with no button |
 | 11 | Approve it at CAB and Move | The CM-3 form has the three rows in section 4, numbered 1–3, and *Other components / PPS / interfaces in scope* filled (or *None*) |
-| 12 | Take it to Implementation | The table is editable again; the implementer can add a row and save |
+| 12 | Take it to Implementation | The implementer sees the rows but can't edit them; a CM can add a row and save |
 | 13 | Click **✔ Completed** | The CMDB tasker email has the Scope table |
 | 14 | Close it and open the archive PDF | A *Scope* section with the rows and *CMDB updated* |
 | 15 | Open an older request in *Requested* that was submitted before this update, and click **Move** | *Add at least one configuration item under Scope before moving on* until a row is added |
