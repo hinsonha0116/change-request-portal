@@ -297,21 +297,14 @@ With({rows: Filter(
 ### 3b. Summary, Edit scope button and panel
 **Do 3c first**, so Power Apps knows `colScopeDetail`'s columns before anything below names it. Otherwise the formulas show *Baseline*, *Change* and *Trim* as not recognized.
 
-**1. The summary and the Edit scope button (in the card).** Select `crdScopeDetail` and insert a **Text label** and a **Button**. They take the card as their parent. In the formulas, replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey31`.
-
-| # | Insert | Rename to | Properties |
-|---|---|---|---|
-| 1 | Text label | `lblScopeSummaryD` | Text: see below · X `DataCardKey`**N**`.X` · Y `DataCardKey`**N**`.Y + DataCardKey`**N**`.Height + 4` · Width `Parent.Width - 48` · **AutoHeight** `true` · Size `FormValueSize` |
-| 2 | Button | `btnEditScopeD` | Text: `"✎ Edit scope"` · X `lblScopeSummaryD.X` · Y `lblScopeSummaryD.Y + lblScopeSummaryD.Height + 6` · Width `140` · Height `32` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · **Visible** `crdScopeDetail.DisplayMode = DisplayMode.Edit` · OnSelect: `Set(varScopeOpenD, true)` |
-
-**Visible** shows **Edit scope** only to the CM team, and not once the request is closed (the card's DisplayMode, 3a).
+**1. The summary (in the card).** Select `crdScopeDetail` and insert a **Text label**. It takes the card as its parent. Rename it `lblScopeSummaryD` and set: Text: see below · X `DataCardKey`**N**`.X` · Y `DataCardKey`**N**`.Y + DataCardKey`**N**`.Height + 4` · Width `Parent.Width - 48` · **AutoHeight** `true` · Size `FormValueSize`. Replace `DataCardKey`**N** with the card's own label name, e.g. `DataCardKey31`.
 
 **`lblScopeSummaryD` › Text.** One numbered line per row that has a configuration item:
 ```powerfx
 With({r: Filter(colScopeDetail, !IsBlank(Trim(Item)))},
     If(IsEmpty(r),
-        If(crdScopeDetail.DisplayMode = DisplayMode.Edit,
-            "No configuration items yet. Click Edit scope to add them.",
+        If(btnEditScopeD.Visible,
+            "No configuration items yet. Click Edit scope at the top to add them.",
             "None recorded."),
         Concat(
             ForAll(Sequence(CountRows(r)),
@@ -322,10 +315,19 @@ With({r: Filter(colScopeDetail, !IsBlank(Trim(Item)))},
             Value, Char(10))))
 ```
 
-**`crdScopeDetail` › Height.** Fits the summary, and the button when it shows:
+**`crdScopeDetail` › Height.** Fits the summary:
 ```powerfx
-If(btnEditScopeD.Visible, btnEditScopeD.Y + btnEditScopeD.Height, lblScopeSummaryD.Y + lblScopeSummaryD.Height) + 8
+lblScopeSummaryD.Y + lblScopeSummaryD.Height + 8
 ```
+
+**The Edit scope button (on the screen, in the banner).** On the detail screen, a button inside the form card doesn't respond to clicks, so this one goes in the blue banner next to **Save Changes**. Click **DetailScreen** in the Tree view, so nothing in the form is selected, and insert a **Button**:
+
+| Rename to | Properties |
+|---|---|
+| `btnEditScopeD` | Text `"✎ Edit scope"` · X `btnSave.X - 160` · Y `btnSave.Y` · Width `150` · Height `btnSave.Height` · Fill `Color.White` · Color `ColorValue("#1E3A6B")` · BorderColor `ColorValue("#1E3A6B")` · Size `10` · **Visible** `IsCM && varCR.Stage.Value <> "Close"` · OnSelect: `Set(varScopeOpenD, true)` |
+
+- **Visible** shows **Edit scope** only to the CM team, and not once the request is closed: the same rule as the card's DisplayMode (3a).
+- It must sit directly under **DetailScreen** in the Tree view, not inside the form. If the banner covers it, select it and **⋯ › Reorder › Bring to front**.
 
 **2. The panel (on the screen, not in the form).**
 1. Click **DetailScreen** in the Tree view, so nothing in the form is selected.
@@ -338,7 +340,7 @@ If(btnEditScopeD.Visible, btnEditScopeD.Y + btnEditScopeD.Height, lblScopeSummar
    | Visible | `varScopeOpenD` |
    | Fill | `RGBA(0, 0, 0, 0.4)` |
 
-3. **Bring it to the front:** with `conScopeD` selected, **⋯ › Reorder › Bring to front**. In the Tree view it must be at the **top** of DetailScreen's list, so it covers everything else on the screen, the action buttons and notes included.
+3. **Bring it to the front:** with `conScopeD` selected, **⋯ › Reorder › Bring to front**. In the Tree view it must be at the **top** of DetailScreen's list, so it covers everything else on the screen, the action buttons and notes included, and **Edit scope** in the banner.
 4. **Block clicks to the screen behind it.** Select `conScopeD` and insert a **Rectangle** into it. Rename it `recScopeDimD` and set X `0` · Y `0` · Width `Parent.Width` · Height `Parent.Height` · Fill `RGBA(0, 0, 0, 0)`.
 5. **The white box.** Select `conScopeD` again and insert another **Container** into it. Rename it `conScopeBoxD`, and set:
 
@@ -543,13 +545,13 @@ Make these changes in **Change Request – Archive on close**, and in the manual
      ```
      concat('<tr><td class="v">', add(item(), 1), '</td><td class="v">', replace(replace(replace(coalesce(outputs('Scope_list')[item()]?['Item'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td><td class="v">', replace(replace(replace(coalesce(outputs('Scope_list')[item()]?['Baseline'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td><td class="v">', replace(replace(replace(coalesce(outputs('Scope_list')[item()]?['Change'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '</td></tr>')
      ```
-3. **`Fields`:** if you did Part 6h, delete its seven lines (`SoftwareName` to `NewSerialNumbers`) and keep `CMDBUpdated`. If you didn't, add the `CMDBUpdated` line before `"Generated"`:
+3. **`Fields`:** if it has the software and hardware lines from the old Part 6h (`SoftwareName`, `CurrentVersion`, `NewVersion`, `HardwareMake`, `HardwareModel`, `SerialNumbers`, `NewSerialNumbers`), delete those seven and keep `CMDBUpdated`. If it has none of them, add the `CMDBUpdated` line before `"Generated"`:
    ```json
      "CMDBUpdated": "@{if(equals(body('Get_item')?['CMDBUpdated'], true), 'Yes', 'No')}",
    ```
 4. **`Report HTML`:**
    - In the *Request* table, change the label **Affected systems** to **Other components / PPS / interfaces**.
-   - If you did Part 6h, delete its *Configuration items* section.
+   - If it has a `<h2>Configuration items</h2>` section (also from the old Part 6h), delete that heading and its table.
    - Add this section just **before** `<h2>Technical Review Board</h2>`:
      ```html
      <h2>Scope</h2>
@@ -671,7 +673,8 @@ New lists built with [Provision-ChangeRequestLists.ps1](Provision-ChangeRequestL
 | The card overlaps the next field, or leaves a gap | The card's **Height** isn't set, or the summary label's **AutoHeight** is off | Set **Height** as in 2c (New Request) or 3b (detail screen), and **AutoHeight** `true` on the summary label |
 | **ScopeItems** stays empty after Submit | The card's **Update** doesn't read `colScopeNew` | Check **Update** matches 2f exactly |
 | *ParseJSON* error when a request opens | **ScopeItems** has text that isn't a list of rows, for example typed straight into SharePoint | Clear the value in SharePoint and add the rows in the app |
-| **Edit scope** shows at every stage on the detail screen | Its **Visible** isn't set | Set it to `crdScopeDetail.DisplayMode = DisplayMode.Edit` (3b) |
+| **Edit scope** shows at every stage on the detail screen | Its **Visible** isn't set | Set it to `IsCM && varCR.Stage.Value <> "Close"` (3b) |
+| **Edit scope** does nothing when clicked on the detail screen | The button is inside the form card, where clicks don't reach it | Delete it from the card and put it on the screen, in the banner next to **Save Changes** (3b) |
 | A gallery inserted with the card selected lands on the screen, not in the card | Power Apps doesn't allow galleries inside form cards | That's expected: the gallery goes in the panel's white box (2e), not in the card |
 | The panel opens behind the form, or parts of the screen show on top of it | The panel container isn't in front | Select `conScopeN` (or `conScopeD`) and **⋯ › Reorder › Bring to front**. It must be at the top of the screen's list in the Tree view |
 | The panel's controls landed outside the white box | They were inserted with the screen or the outer container selected | Cut them (**Ctrl+X**), select `conScopeBoxN`, and paste (**Ctrl+V**) |

@@ -97,9 +97,41 @@ In **Change Request – Archive on close** (and the manual copy):
    ```
 
 ### 1e. The form
-In the **Change Request – CR form** flow ([CR-Form-Flow-Guide.md](CR-Form-Flow-Guide.md)):
-1. **Trigger condition (4a):** replace it with the new one, so the form is made when the request leaves Change Authority (or the ECAB).
-2. **`Values` › Conditions (4c):** replace the `"Conditions"` line with the new one, which adds the box's text under the CAB notes.
+These two changes are in the **Change Request – CR form** flow ([CR-Form-Flow-Guide.md](CR-Form-Flow-Guide.md)). If you built that flow after 11 Dec, both are already in it: just check them.
+
+**1. Trigger condition** (flow guide 4a): makes the form when the Change Authority has decided, so the box's text is on it.
+1. Open the flow, click the trigger (**When an item is created**), then **⋯ › Settings**.
+2. Under **Trigger conditions**, delete the old condition (it mentioned *CAB*) and **+ Add** this one, then click **Done**:
+   ```
+   @and(contains(createArray('Change Authority', 'Emergency CAB'), coalesce(triggerBody()?['FromStage'], '')), equals(coalesce(triggerBody()?['ToStage'], ''), 'Implementation'))
+   ```
+   - **Normal:** runs when a request moves Change Authority → Implementation.
+   - **Emergency:** runs when it moves ECAB → Implementation (there's no Change Authority).
+   - Rejections (→ *Close*) and Send back (→ an earlier stage) don't run it.
+3. **Save.**
+
+**2. `Values` › Conditions** (flow guide 4c): prints the box under the CAB notes.
+1. Click the **Values** Compose and find the line that starts `"Conditions":`.
+2. Replace the **whole line** with this one (keep the comma at the end if the next line starts with `"`):
+   ```json
+     "Conditions": "@{if(empty(body('Get_item')?['AuthorityConditions']), outputs('Board_notes'), concat(if(empty(outputs('Board_notes')), '', concat('CAB: ', outputs('Board_notes'), decodeUriComponent('%0A%0A'))), 'Change Authority: ', body('Get_item')?['AuthorityConditions']))}",
+   ```
+3. **Save.**
+
+**What prints in Conditions / justification (section 6):**
+
+| CAB notes | Change Authority box | The form shows |
+|---|---|---|
+| Filled in | Empty | The CAB notes only, as before |
+| Filled in | Filled in | *CAB:* and the notes, a blank line, then *Change Authority:* and the box's text |
+| Empty | Filled in | *Change Authority:* and the box's text |
+| Empty | Empty | Blank |
+
+Emergency requests show the ECAB notes and never have a Change Authority part.
+
+**Nothing else changes:** the Word template, the Office Script and the Option A page already print `Conditions` as it comes. The line works before you add the SharePoint column too: an unknown column reads as empty, so the form shows the CAB notes only.
+
+**Check:** run flow guide tests 4, 4a and 4b.
 
 ---
 
